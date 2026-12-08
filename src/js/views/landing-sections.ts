@@ -328,7 +328,7 @@ function initSteps(landing: HTMLElement, reduce: boolean): void {
 function initFooterReveal(landing: HTMLElement, reduce: boolean): void {
   const footer = landing.querySelector<HTMLElement>("#landing-footer");
   const inner = footer?.querySelector<HTMLElement>("[data-footer-inner]");
-  const end = landing.querySelector<HTMLElement>("#landing-end");
+  const end = footer?.previousElementSibling as HTMLElement | null; // section terakhir sebelum footer
   if (!footer || !inner || !end || reduce) return;
 
   const mq = window.matchMedia("(min-width: 768px) and (min-height: 640px)");
