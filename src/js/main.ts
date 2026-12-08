@@ -22,6 +22,9 @@ import {
 import { bindGalleryEvents } from "./views/gallery";
 import { bindChatWidget } from "./views/chat";
 import { initLandingMotion } from "./views/landing-motion";
+import { initLandingNav } from "./views/landing-nav";
+import { initHero3D } from "./views/landing-hero3d";
+import { initLandingSections } from "./views/landing-sections";
 import { bindModalEvents, registerModalGlobals } from "./views/modal";
 import {
   bindEditProfileEvents,
@@ -67,6 +70,9 @@ document.addEventListener("DOMContentLoaded", () => {
   bindChatWidget();
   // Animasi landing page: parallax hero, tilt mockup CV, float kartu CTA.
   initLandingMotion();
+  initLandingNav();
+  initHero3D();
+  initLandingSections();
   bindModalEvents();
   // Halaman Edit Profil (form + simpan + sinkron ke profil/topbar)
   bindEditProfileEvents();

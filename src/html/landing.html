@@ -1,37 +1,38 @@
 <!-- ============================================================= -->
-<!-- LANDING PAGE — Struktur & Visual: desain-baru.png              -->
-<!-- (Hero → Satu Profil → 4 Langkah → Editor AI → Template Navy    -->
-<!--  → Testimoni → Pricing → FAQ → CTA → Footer)                   -->
-<!-- Konten teks: desain-lama.png                                   -->
+<!-- LANDING PAGE — referensi interaksi: lusion.co                   -->
 <!-- ============================================================= -->
 
 <!-- ============================================================= -->
-<!-- [1] NAVBAR — logo + link anchor + theme toggle + tombol Masuk   -->
+<!-- [1] HEADER — logo + tagline + Let's talk + Menu (overlay)       -->
+<!-- data-solid="true" diset oleh landing-nav.ts setelah hero lewat. -->
 <!-- ============================================================= -->
-<nav
-  class="w-full fixed top-0 z-50 bg-white/85 dark:bg-[#070B19]/85 backdrop-blur-md border-b border-slate-200/70 dark:border-white/5 transition-all">
-  <div class="max-w-7xl mx-auto px-6 h-[72px] flex items-center justify-between">
-    <div class="flex items-center gap-2.5">
-      <div
-        class="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center text-white font-bold text-lg shadow-[0_0_18px_rgba(37,99,235,0.35)]">
-        J
-      </div>
-      <span class="font-bold text-slate-900 dark:text-slate-100 tracking-wide text-xl">jago<span
-          class="text-blue-600 dark:text-blue-400">CV</span></span>
+<header id="landing-header" data-solid="false"
+  class="group fixed top-0 inset-x-0 z-[70] transition-[background-color,box-shadow,backdrop-filter] duration-500 data-[solid=true]:bg-white/85 data-[solid=true]:dark:bg-[#070B19]/85 data-[solid=true]:backdrop-blur-md data-[solid=true]:shadow-[0_1px_0_rgba(15,23,42,0.06)]">
+  <div class="max-w-[1600px] mx-auto px-5 md:px-10 h-[76px] flex items-center justify-between gap-6">
+    <div class="flex items-center gap-6 min-w-0">
+      <a href="#hero" data-scroll-to="#hero" aria-label="JagoCV — ke atas" class="flex-shrink-0 block">
+        <img src="/brand/logo-white.png" alt="JagoCV" width="150" height="47"
+          class="h-9 md:h-10 w-auto block group-data-[solid=true]:hidden" />
+        <img src="/brand/logo.png" alt="JagoCV" width="150" height="47"
+          class="h-9 md:h-10 w-auto hidden group-data-[solid=true]:block group-data-[solid=true]:dark:hidden" />
+        <img src="/brand/logo-white.png" alt="JagoCV" width="150" height="47"
+          class="h-9 md:h-10 w-auto hidden group-data-[solid=true]:dark:block" />
+      </a>
+      <p
+        class="hidden lg:block max-w-[330px] pl-6 border-l border-white/25 group-data-[solid=true]:border-slate-300/70 dark:group-data-[solid=true]:border-white/15 text-[12px] leading-[1.45] font-medium text-white/80 group-data-[solid=true]:text-slate-500 dark:group-data-[solid=true]:text-slate-400 transition-colors duration-500">
+        Buat CV lulus ATS, portofolio web, dan bio link yang memukau HRD—semua dibuat otomatis oleh AI dalam hitungan menit.
+      </p>
     </div>
-    <div class="flex items-center gap-7">
-      <a href="#features"
-        class="hidden md:block text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors">Fitur</a>
-      <a href="#how-it-works"
-        class="hidden md:block text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors">Cara
-        Kerja</a>
-      <a href="#testimonials"
-        class="hidden md:block text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors">Testimoni</a>
-      <a href="#faq"
-        class="hidden md:block text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors">FAQ</a>
+
+    <div class="flex items-center gap-2 md:gap-3 flex-shrink-0">
+      <a id="btn-lets-talk" href="mailto:jagoai.business@gmail.com"
+        class="hidden sm:inline-flex items-center gap-2 px-5 h-11 rounded-full text-sm font-semibold bg-white text-blue-700 hover:bg-blue-50 group-data-[solid=true]:bg-blue-600 group-data-[solid=true]:text-white group-data-[solid=true]:hover:bg-blue-500 transition-colors">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        Let's talk
+      </a>
 
       <button id="theme-toggle"
-        class="p-2 rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+        class="w-11 h-11 rounded-full flex items-center justify-center text-white hover:bg-white/15 group-data-[solid=true]:text-slate-600 group-data-[solid=true]:dark:text-slate-300 group-data-[solid=true]:hover:bg-slate-100 group-data-[solid=true]:dark:hover:bg-slate-800 transition-colors"
         aria-label="Toggle Theme">
         <svg id="theme-icon-dark" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor"
           viewBox="0 0 24 24">
@@ -47,619 +48,399 @@
       </button>
 
       <button id="btn-nav-login"
-        class="bg-blue-600 hover:bg-blue-500 text-white px-6 py-2.5 rounded-full font-semibold text-sm transition-all shadow-lg shadow-blue-500/25">
+        class="hidden md:inline-flex items-center px-5 h-11 rounded-full text-sm font-semibold text-white border border-white/40 hover:bg-white/15 group-data-[solid=true]:text-slate-800 group-data-[solid=true]:dark:text-white group-data-[solid=true]:border-slate-300 group-data-[solid=true]:dark:border-white/20 group-data-[solid=true]:hover:bg-slate-100 group-data-[solid=true]:dark:hover:bg-white/10 transition-colors">
         Masuk
+      </button>
+
+      <button id="landing-menu-btn" type="button" aria-expanded="false" aria-controls="landing-menu"
+        class="inline-flex items-center gap-3 pl-5 pr-4 h-11 rounded-full text-sm font-semibold bg-[#0b1a4a] text-white hover:bg-[#12266b] group-data-[solid=true]:bg-slate-900 group-data-[solid=true]:dark:bg-white group-data-[solid=true]:dark:text-slate-900 transition-colors">
+        <span data-menu-label>Menu</span>
+        <span class="relative w-4 h-3 block">
+          <span data-menu-bar class="absolute left-0 top-0 w-full h-[2px] rounded bg-current transition-transform duration-500"></span>
+          <span data-menu-bar class="absolute left-0 bottom-0 w-full h-[2px] rounded bg-current transition-transform duration-500"></span>
+        </span>
       </button>
     </div>
   </div>
-</nav>
+</header>
 
 <!-- ============================================================= -->
-<!-- [2] HERO — light, mockup browser app (layout desain-baru)       -->
+<!-- MENU OVERLAY — layar penuh, terbuka dengan clip-path (ala Lusion) -->
+<!-- ============================================================= -->
+<div id="landing-menu" aria-hidden="true" inert
+  class="fixed inset-0 z-[60] bg-[#0a1650] text-white pointer-events-none"
+  style="clip-path: inset(0 0 100% 0); transition: clip-path 0.8s cubic-bezier(0.76, 0, 0.24, 1);">
+  <div class="h-full max-w-[1600px] mx-auto px-5 md:px-10 pt-[100px] pb-8 flex flex-col">
+    <div class="flex-1 grid md:grid-cols-[1.4fr_1fr] gap-10 items-center">
+      <nav aria-label="Menu utama" class="flex flex-col">
+        <a href="#hero" data-scroll-to="#hero" data-menu-link class="menu-link"><span class="menu-num">01</span><span class="menu-text">Beranda</span></a>
+        <a href="#portfolio" data-scroll-to="#portfolio" data-menu-link class="menu-link"><span class="menu-num">02</span><span class="menu-text">Portofolio</span></a>
+        <a href="#features" data-scroll-to="#features" data-menu-link class="menu-link"><span class="menu-num">03</span><span class="menu-text">Fitur</span></a>
+        <a href="#how-it-works" data-scroll-to="#how-it-works" data-menu-link class="menu-link"><span class="menu-num">04</span><span class="menu-text">Cara Kerja</span></a>
+        <a href="#testimonials" data-scroll-to="#testimonials" data-menu-link class="menu-link"><span class="menu-num">05</span><span class="menu-text">Testimoni</span></a>
+        <a href="#faq" data-scroll-to="#faq" data-menu-link class="menu-link"><span class="menu-num">06</span><span class="menu-text">FAQ</span></a>
+      </nav>
+      <div class="flex flex-col gap-6 md:items-end md:text-right" data-menu-link>
+        <p class="max-w-sm text-white/65 text-base leading-relaxed">
+          Buat CV lulus ATS, portofolio web, dan bio link yang memukau HRD—semua dibuat otomatis oleh AI dalam hitungan menit.
+        </p>
+        <button type="button" id="btn-menu-login"
+          class="btn-landing-login px-8 h-12 rounded-full bg-white text-blue-700 font-bold hover:bg-blue-50 transition-colors">
+          Masuk / Daftar
+        </button>
+      </div>
+    </div>
+    <div data-menu-link class="flex flex-col sm:flex-row justify-between gap-3 pt-6 border-t border-white/15 text-sm text-white/60">
+      <a href="mailto:jagoai.business@gmail.com" class="hover:text-white transition-colors">jagoai.business@gmail.com</a>
+      <span>© 2026 JagoCV</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================= -->
+<!-- [2] HERO — latar biru, scene Three.js interaktif (kursor)       -->
 <!-- ============================================================= -->
 <section id="hero"
-  class="relative z-10 w-full overflow-hidden bg-gradient-to-b from-white via-blue-50/40 to-slate-50 dark:from-[#070B19] dark:via-[#0A1122] dark:to-[#070B19] px-6 pt-32 pb-24">
-  <!-- Ilustrasi shape dekoratif biru & kuning (sesuai desain) -->
-  <!-- Setiap shape diberi data-parallax: bergeser/berputar/menskalakan
-       mengikuti scroll. Nilai negatif pada data-parallax-x membuat elemen
-       kiri bergerak ke KANAN (konvergen ke tengah) dan sebaliknya. -->
-  <div aria-hidden="true" data-parallax data-parallax-y="46" data-parallax-x="58" data-parallax-spin="26"
-    data-parallax-scale="0.14"
-    class="absolute top-36 -left-14 w-44 h-44 md:w-56 md:h-56 rounded-full bg-blue-500/15 dark:bg-blue-500/20 pointer-events-none">
-  </div>
-  <div aria-hidden="true" data-parallax data-parallax-y="96" data-parallax-x="-34" data-parallax-spin="-40"
-    class="absolute top-24 left-1/4 w-4 h-4 md:w-5 md:h-5 rounded-full bg-amber-300/80 dark:bg-amber-400/50 pointer-events-none">
-  </div>
-  <div aria-hidden="true" data-parallax data-parallax-y="62" data-parallax-x="74" data-parallax-rot="-12"
-    data-parallax-spin="18"
-    class="absolute bottom-48 -left-16 w-48 h-24 md:w-64 md:h-32 rounded-[3rem] bg-amber-300/50 dark:bg-amber-400/15 -rotate-12 pointer-events-none">
-  </div>
-  <div aria-hidden="true" data-parallax data-parallax-y="120" data-parallax-x="40" data-parallax-spin="52"
-    class="absolute bottom-64 left-[12%] w-8 h-8 md:w-10 md:h-10 rounded-full bg-blue-400/30 dark:bg-blue-500/25 pointer-events-none">
-  </div>
-  <div aria-hidden="true" data-parallax data-parallax-y="46" data-parallax-x="-58" data-parallax-spin="-26"
-    data-parallax-scale="0.14"
-    class="absolute top-32 -right-14 w-40 h-40 md:w-52 md:h-52 rounded-full bg-blue-500/15 dark:bg-blue-500/20 pointer-events-none">
-  </div>
-  <div aria-hidden="true" data-parallax data-parallax-y="96" data-parallax-x="34" data-parallax-spin="40"
-    class="absolute top-[22rem] right-[18%] w-4 h-4 md:w-6 md:h-6 rounded-full bg-amber-300/80 dark:bg-amber-400/50 pointer-events-none">
-  </div>
-  <div aria-hidden="true" data-parallax data-parallax-y="62" data-parallax-x="-74" data-parallax-rot="12"
-    data-parallax-spin="-18"
-    class="absolute bottom-36 -right-16 w-44 h-20 md:w-56 md:h-28 rounded-[2.5rem] bg-amber-300/50 dark:bg-amber-400/15 rotate-12 pointer-events-none">
-  </div>
-  <div aria-hidden="true" data-parallax data-parallax-y="120" data-parallax-x="-40" data-parallax-spin="-52"
-    class="absolute bottom-[26rem] right-[8%] w-6 h-6 md:w-8 md:h-8 rounded-full bg-blue-400/25 dark:bg-blue-500/20 pointer-events-none">
-  </div>
+  class="hero-bg relative z-10 w-full min-h-[100svh] overflow-hidden rounded-b-[2.5rem] md:rounded-b-[4.5rem] flex items-center justify-center px-6 pt-28 pb-24">
+  <canvas id="hero-canvas" aria-hidden="true" class="absolute inset-0 w-full h-full"></canvas>
 
-  <!-- Ambient blobs juga ikut bergerak lambat untuk memperkuat depth. -->
-  <div data-parallax data-parallax-y="26" data-parallax-x="22" data-parallax-scale="0.06"
-    class="absolute -top-32 -left-32 w-[480px] h-[480px] bg-blue-400/10 dark:bg-blue-600/10 rounded-full blur-[130px] pointer-events-none">
-  </div>
-  <div data-parallax data-parallax-y="34" data-parallax-x="-22" data-parallax-scale="0.06"
-    class="absolute top-10 -right-40 w-[520px] h-[520px] bg-cyan-300/15 dark:bg-cyan-600/10 rounded-full blur-[140px] pointer-events-none">
-  </div>
-
-  <div class="max-w-6xl mx-auto flex flex-col items-center text-center relative">
-    <div
-      class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white dark:bg-blue-900/30 border border-blue-100 dark:border-blue-500/30 shadow-sm text-blue-700 dark:text-blue-300 text-xs font-bold tracking-wide mb-8 animate-[slideDown_0.5s_ease_forwards]">
-      <span class="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400 animate-pulse"></span>
-      Asisten Karir AI Cerdas
-    </div>
-
-    <h1
-      class="text-4xl md:text-6xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-6 leading-[1.12] animate-[slideDown_0.6s_ease_forwards]">
-      Lamar Kerja Lebih Cepat,<br />
-      <span
-        class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-cyan-500 dark:from-blue-400 dark:to-cyan-300">Lolos
-        ATS Lebih Mudah.</span>
+  <div class="relative z-10 max-w-5xl mx-auto flex flex-col items-center text-center pointer-events-none">
+    <h1 data-hero-in
+      class="text-[2.6rem] sm:text-6xl lg:text-[5.4rem] font-extrabold text-white tracking-tight leading-[1.04] mb-7 drop-shadow-[0_6px_30px_rgba(8,20,80,0.35)]">
+      Lamar kerja lebih cepat,<br />
+      <span class="text-transparent bg-clip-text bg-gradient-to-r from-white via-cyan-100 to-amber-200">lolos ATS lebih mudah</span>
     </h1>
 
-    <p
-      class="text-lg md:text-xl text-slate-500 dark:text-slate-400 max-w-2xl mb-10 animate-[slideDown_0.7s_ease_forwards] font-normal">
-      Buat CV lulus ATS, portofolio web, dan bio link yang memukau HRD—semua
-      dibuat otomatis oleh AI dalam hitungan menit.
+    <p data-hero-in
+      class="text-lg md:text-2xl text-white/85 max-w-2xl mb-10 font-normal leading-snug">
+      Buat CV profesional tanpa repot dalam 10 menit dan unduh kapan serta di mana saja!
     </p>
 
-    <div class="flex flex-col sm:flex-row items-center gap-4 animate-[slideDown_0.8s_ease_forwards]">
+    <div data-hero-in class="flex flex-col sm:flex-row items-center gap-4 pointer-events-auto">
       <button id="btn-launch-app"
-        class="px-8 py-3.5 bg-blue-600 hover:bg-blue-500 text-white rounded-full font-bold text-base shadow-[0_10px_30px_rgba(37,99,235,0.35)] hover:shadow-[0_14px_40px_rgba(37,99,235,0.5)] hover:-translate-y-0.5 transition-all flex items-center gap-2 w-full sm:w-auto justify-center">
+        class="px-8 h-14 bg-white text-blue-700 hover:bg-blue-50 rounded-full font-bold text-base shadow-[0_14px_40px_rgba(8,20,80,0.35)] hover:-translate-y-0.5 transition-all flex items-center gap-2 w-full sm:w-auto justify-center">
         Mulai Sekarang — Gratis
         <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
         </svg>
       </button>
-      <a href="#features"
-        class="px-8 py-3.5 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 rounded-full font-semibold text-base transition-all flex items-center gap-2 w-full sm:w-auto justify-center shadow-sm">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-            d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path>
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z">
-          </path>
-        </svg>
-        Lihat Demo
+      <a href="#features" data-scroll-to="#features"
+        class="px-8 h-14 border border-white/40 hover:bg-white/15 text-white rounded-full font-semibold text-base transition-all flex items-center gap-2 w-full sm:w-auto justify-center">
+        Lihat Fitur
       </a>
     </div>
+  </div>
 
-    <p
-      class="mt-6 text-xs font-semibold text-slate-400 dark:text-slate-500 tracking-wide animate-[fadeIn_0.9s_ease_forwards]">
-      ⭐ 4.9/5 dari 12.000+ Pengguna
-    </p>
-
-    <!-- Hero Mockup: Browser App Window -->
-    <!-- data-tilt: mockup bereaksi terhadap posisi kursor (tilt halus).
-         Transform hanya visual — tata letak & posisi asli tidak bergeser. -->
-    <div data-tilt
-      class="mt-16 w-full max-w-5xl relative animate-[fadeIn_1s_ease_forwards_0.4s] [transform-style:preserve-3d]">
-      <!-- Main browser window -->
-      <div
-        class="relative rounded-2xl bg-white dark:bg-[#0B1221] border border-slate-200 dark:border-slate-700/80 shadow-[0_30px_80px_-20px_rgba(37,99,235,0.25)] dark:shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)] overflow-hidden pointer-events-none">
-        <!-- Browser chrome -->
-        <div
-          class="w-full h-11 bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center px-4 gap-2">
-          <div class="flex gap-1.5">
-            <div class="w-3 h-3 rounded-full bg-red-400"></div>
-            <div class="w-3 h-3 rounded-full bg-amber-400"></div>
-            <div class="w-3 h-3 rounded-full bg-green-400"></div>
-          </div>
-          <div
-            class="mx-auto w-1/2 max-w-[260px] h-7 bg-white dark:bg-slate-800 rounded-md border border-slate-200 dark:border-slate-700 flex items-center justify-center gap-1.5 px-3 overflow-hidden">
-            <svg class="w-3 h-3 text-emerald-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z">
-              </path>
-            </svg>
-            <span
-              class="text-[10px] md:text-xs text-slate-500 dark:text-slate-400 font-medium truncate">jagocv.com/app/editor/rizky-pratama</span>
-          </div>
-          <div class="hidden md:flex items-center gap-2">
-            <span
-              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-[10px] font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-              ATS Score: 98/100
-            </span>
-            <span
-              class="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-blue-600 text-white text-[10px] font-bold shadow-sm whitespace-nowrap">
-              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-              </svg>
-              Export PDF
-            </span>
-          </div>
-        </div>
-
-        <!-- App content mock: jendela editor 2 kolom (sesuai desain-baru) -->
-        <div
-          class="w-full h-[380px] md:h-[440px] bg-white dark:bg-[#0B1221] overflow-hidden text-left flex flex-col sm:flex-row">
-          <!-- Kolom kiri: form Data Pribadi & Profil -->
-          <div
-            class="hidden sm:flex w-[42%] lg:w-[38%] flex-col border-r border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0A1122] p-4 md:p-5 gap-2.5 overflow-hidden">
-            <div class="text-[10px] md:text-xs font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wide">
-              Data Pribadi &amp; Profil
-            </div>
-
-            <div>
-              <div class="text-[9px] md:text-[10px] font-semibold text-slate-400 dark:text-slate-500 mb-1">
-                Nama Lengkap
-              </div>
-              <div
-                class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[10px] md:text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">
-                Rizky Pratama, S.Kom
-              </div>
-            </div>
-
-            <div>
-              <div class="text-[9px] md:text-[10px] font-semibold text-slate-400 dark:text-slate-500 mb-1">
-                Posisi Target
-              </div>
-              <div
-                class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[10px] md:text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">
-                Senior Product Designer / UX Lead
-              </div>
-            </div>
-
-            <div class="flex-1 min-h-0 flex flex-col">
-              <div class="flex items-center justify-between mb-1">
-                <span
-                  class="text-[9px] md:text-[10px] font-semibold text-slate-400 dark:text-slate-500">Ringkasan
-                  Profesional</span>
-                <span
-                  class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/30 text-[8px] md:text-[9px] font-bold text-blue-600 dark:text-blue-400">
-                  <svg class="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M12 2l1.9 5.9H20l-4.9 3.6 1.9 5.9L12 13.8 7 17.4l1.9-5.9L4 7.9h6.1L12 2z"></path>
-                  </svg>
-                  Polish AI
-                </span>
-              </div>
-              <div
-                class="flex-1 px-2.5 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[9px] md:text-[10px] leading-relaxed text-slate-500 dark:text-slate-400 overflow-hidden">
-                Product Designer berpengalaman 5+ tahun memimpin perancangan
-                sistem desain multi-platform. Berhasil meningkatkan retensi user
-                hingga…
-              </div>
-            </div>
-          </div>
-
-          <!-- Kolom kanan: preview CV -->
-          <div class="flex-1 min-w-0 px-4 md:px-8 py-3 md:py-5 overflow-hidden">
-            <div class="text-center">
-              <div
-                class="text-xs md:text-lg font-extrabold tracking-[0.22em] text-slate-900 dark:text-white">
-                RIZKY PRATAMA
-              </div>
-              <div class="mt-1 text-[8px] md:text-[10px] text-slate-500 dark:text-slate-400 truncate">
-                Jakarta, Indonesia • rizky.pratama@email.com • linkedin.com/in/rizkypratama
-              </div>
-              <div class="mt-2 h-px bg-slate-200 dark:bg-slate-700"></div>
-            </div>
-
-            <div class="mt-3">
-              <div
-                class="text-[9px] md:text-[11px] font-bold tracking-[0.18em] text-slate-800 dark:text-slate-200 border-b border-slate-300 dark:border-slate-700 pb-1 mb-2">
-                PENGALAMAN KERJA
-              </div>
-              <div class="text-[9px] md:text-xs font-bold text-slate-900 dark:text-slate-100">
-                Lead Product Designer — PT Finansial Maju
-                <span class="font-medium text-slate-400 dark:text-slate-500">| 2021 — Sekarang</span>
-              </div>
-              <ul
-                class="mt-1.5 space-y-1 text-[8px] md:text-[10px] leading-relaxed text-slate-500 dark:text-slate-400 list-disc pl-3.5 md:pl-4">
-                <li>Memimpin redesign end-to-end produk mobile banking, meningkatkan
-                  aktivasi pengguna baru sebesar <span
-                    class="font-bold text-slate-700 dark:text-slate-200">28.4%</span> dalam 6 bulan.</li>
-                <li>Membangun design system multi-platform yang kini dipakai <span
-                    class="font-bold text-slate-700 dark:text-slate-200">40+ insinyur</span> di 5 squad produk.</li>
-                <li>Mentor 6 junior designer dan memimpin design sprint dua mingguan
-                  bersama tim produk.</li>
-              </ul>
-            </div>
-
-            <div class="mt-3">
-              <div
-                class="text-[9px] md:text-[11px] font-bold tracking-[0.18em] text-slate-800 dark:text-slate-200 border-b border-slate-300 dark:border-slate-700 pb-1 mb-2">
-                PENDIDIKAN
-              </div>
-              <div class="text-[9px] md:text-xs font-bold text-slate-900 dark:text-slate-100">
-                S.Kom Teknik Informatika — Universitas Indonesia
-                <span class="font-medium text-slate-400 dark:text-slate-500">| 2015 — 2019</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Mini accent dots di pinggir kartu (ala Dashboard.png) -->
-      <div aria-hidden="true"
-        class="absolute -top-2.5 left-[16%] w-3 h-3 rounded-full bg-amber-400 shadow-[0_0_0_5px_rgba(251,191,36,0.18)] z-10 pointer-events-none">
-      </div>
-      <div aria-hidden="true"
-        class="absolute top-10 -left-2 w-2.5 h-2.5 rounded-full bg-blue-500 shadow-[0_0_0_5px_rgba(59,130,246,0.16)] z-10 pointer-events-none">
-      </div>
-      <div aria-hidden="true"
-        class="absolute top-1/4 -right-2 w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_0_5px_rgba(251,191,36,0.16)] z-10 pointer-events-none">
-      </div>
-      <div aria-hidden="true"
-        class="absolute -bottom-2 right-[10%] w-3 h-3 rounded-full bg-blue-500 shadow-[0_0_0_5px_rgba(59,130,246,0.14)] z-10 pointer-events-none">
-      </div>
-    </div>
-
+  <div class="absolute bottom-7 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2 text-white/70 text-[11px] font-semibold tracking-[0.2em] uppercase pointer-events-none">
+    Scroll untuk menjelajah
+    <span class="block w-px h-8 bg-gradient-to-b from-white/80 to-transparent animate-pulse"></span>
   </div>
 </section>
 
 <!-- ============================================================= -->
-<!-- [3] SATU PROFIL, BERAGAM FORMAT (light) — 3 kartu fitur         -->
+<!-- [2] PORTOFOLIO — custom design (sticky, kartu mengipas saat scroll) -->
 <!-- ============================================================= -->
-<section id="features" class="relative z-10 w-full py-28 px-6 bg-white dark:bg-[#070B19] overflow-hidden">
-  <div
-    class="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[300px] bg-blue-500/5 dark:bg-blue-600/10 rounded-full blur-[140px] pointer-events-none">
-  </div>
+<section id="portfolio" data-portfolio-scroll
+  class="relative z-[1] w-full h-[260vh] bg-white dark:bg-[#070B19] -mt-10 md:-mt-[4.5rem]">
+  <div class="sticky top-0 h-screen w-full overflow-hidden flex flex-col items-center justify-center px-6 pt-20 pb-14 md:pb-24">
+    <div aria-hidden="true"
+      class="absolute left-1/2 top-[58%] -translate-x-1/2 -translate-y-1/2 w-[70vw] h-[70vw] max-w-[900px] max-h-[900px] rounded-full bg-blue-500/10 dark:bg-blue-500/15 blur-[120px] pointer-events-none">
+    </div>
 
-  <div class="max-w-7xl mx-auto relative">
-    <div class="text-center mb-16">
-      <h2 class="text-3xl md:text-5xl font-bold text-slate-900 dark:text-white mb-5 tracking-tight">
-        Satu Profil, Beragam Format Profesional
+    <div class="relative z-10 max-w-6xl text-center">
+      <h2 data-word-reveal
+        class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.05] text-slate-900 dark:text-white mb-4">
+        Portofolio mu, menggambarkan dirimu
       </h2>
-      <p class="text-slate-500 dark:text-slate-400 text-lg max-w-2xl mx-auto">
-        Cukup isi profil Anda sekali, lalu ubah menjadi berbagai jenis dokumen
-        yang memukau dan siap mencuri perhatian HRD.
+      <p data-fade-by-scroll
+        class="text-base md:text-lg text-slate-500 dark:text-slate-400 max-w-3xl mx-auto leading-relaxed">
+        Tampilkan karya, pengalaman, dan pencapaian terbaikmu dalam portofolio yang mencerminkan keunikan dirimu. Wujudkan portofolio profesional impianmu bersama JagoCV.
       </p>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-      <!-- Kartu 1: CV Optimal ATS -->
-      <div
-        class="bg-white dark:bg-[#0B1221] border border-slate-200 dark:border-slate-800 rounded-2xl p-8 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all group flex flex-col">
-        <div
-          class="w-12 h-12 bg-blue-50 dark:bg-blue-500/10 rounded-xl flex items-center justify-center text-blue-600 dark:text-blue-400 mb-6 group-hover:scale-110 transition-transform">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
-            </path>
-          </svg>
-        </div>
-        <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-3">CV Optimal ATS</h3>
-        <p class="text-slate-500 dark:text-slate-400 leading-relaxed text-[15px] flex-1">
-          Tanpa tabel, tanpa grafik. Hanya gaya markdown murni dan semantik yang
-          dirancang untuk lolos dengan sempurna di Workday, Greenhouse, dan
-          sistem ATS perusahaan top lainnya.
-        </p>
-
-        <div class="mt-8 pt-6 border-t border-slate-100 dark:border-slate-800 w-full">
-          <div class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-4 flex items-center gap-2">
-            <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z">
-              </path>
-            </svg>
-            Pratinjau Format
-          </div>
-          <div
-            class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 relative overflow-hidden group-hover:border-blue-400/60 transition-colors">
-            <div class="w-1/3 h-3 bg-slate-800 dark:bg-slate-300 rounded mx-auto mb-2"></div>
-            <div class="w-1/4 h-2 bg-slate-400 dark:bg-slate-600 rounded mx-auto mb-4"></div>
-            <div class="w-full h-px bg-slate-200 dark:bg-slate-800 mb-3"></div>
-            <div class="w-1/4 h-2.5 bg-slate-600 dark:bg-slate-400 rounded mb-2"></div>
-            <div class="w-full flex justify-between mb-2">
-              <div class="w-1/3 h-2 bg-slate-800 dark:bg-slate-300 rounded"></div>
-              <div class="w-1/5 h-2 bg-slate-400 dark:bg-slate-600 rounded"></div>
-            </div>
-            <div class="space-y-1.5 pl-3">
-              <div class="w-[90%] h-1.5 bg-slate-300 dark:bg-slate-700 rounded"></div>
-              <div class="w-[85%] h-1.5 bg-slate-300 dark:bg-slate-700 rounded"></div>
-            </div>
-            <div
-              class="absolute bottom-0 left-0 w-full h-8 bg-gradient-to-t from-slate-50 dark:from-slate-900 to-transparent">
-            </div>
+    <!-- Panggung kartu portofolio -->
+    <div data-portfolio-stage
+      class="relative z-10 mt-6 md:mt-8 w-full flex-1 min-h-0 max-h-[44vh] [perspective:1400px]">
+      <!-- Kartu A — gelap -->
+      <div data-pcard data-spread-x="-30" data-spread-y="4" data-spread-rot="-8" data-start-y="26"
+        class="pcard absolute left-1/2 top-1/2 w-[min(78vw,470px,54vh)] aspect-[16/10] rounded-2xl overflow-hidden shadow-[0_30px_80px_-20px_rgba(15,23,42,0.55)] border border-white/10 bg-[#0b1230]">
+        <div class="h-7 bg-[#0f1a45] flex items-center gap-1.5 px-3"><i class="w-2 h-2 rounded-full bg-rose-400"></i><i class="w-2 h-2 rounded-full bg-amber-300"></i><i class="w-2 h-2 rounded-full bg-emerald-400"></i></div>
+        <div class="relative p-5 h-[calc(100%-1.75rem)]">
+          <div class="absolute -top-8 -right-8 w-40 h-40 rounded-full bg-gradient-to-br from-blue-500 to-cyan-400 opacity-60 blur-2xl"></div>
+          <div class="relative text-[10px] tracking-[0.2em] text-cyan-300 font-semibold mb-2">UI / UX DESIGNER</div>
+          <div class="relative text-white text-3xl font-extrabold leading-none mb-1">Alya Putri</div>
+          <div class="relative w-2/3 h-1.5 rounded bg-white/20 mb-5"></div>
+          <div class="relative grid grid-cols-3 gap-2">
+            <div class="aspect-[4/3] rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600"></div>
+            <div class="aspect-[4/3] rounded-lg bg-gradient-to-br from-cyan-400 to-blue-500"></div>
+            <div class="aspect-[4/3] rounded-lg bg-gradient-to-br from-amber-300 to-orange-400"></div>
+            <div class="aspect-[4/3] rounded-lg bg-white/10"></div>
+            <div class="aspect-[4/3] rounded-lg bg-gradient-to-br from-fuchsia-500 to-blue-500"></div>
+            <div class="aspect-[4/3] rounded-lg bg-white/10"></div>
           </div>
         </div>
       </div>
 
-      <!-- Kartu 2: Portfolio Web Visual -->
-      <div
-        class="bg-white dark:bg-[#0B1221] border border-slate-200 dark:border-slate-800 rounded-2xl p-8 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all group flex flex-col">
-        <div
-          class="w-12 h-12 bg-blue-50 dark:bg-blue-500/10 rounded-xl flex items-center justify-center text-blue-600 dark:text-blue-400 mb-6 group-hover:scale-110 transition-transform">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-              d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01">
-            </path>
-          </svg>
-        </div>
-        <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-3">Portfolio Web Visual</h3>
-        <p class="text-slate-500 dark:text-slate-400 leading-relaxed text-[15px] flex-1">
-          Tampil menonjol secara visual di mata perekrut (manusia). Tipografi
-          indah, menu samping, dan tata letak modern yang dikompilasi menjadi
-          dokumen presentasi web rapi.
-        </p>
-
-        <div class="mt-8 pt-6 border-t border-slate-100 dark:border-slate-800 w-full">
-          <div class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-4 flex items-center gap-2">
-            <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z">
-              </path>
-            </svg>
-            Pratinjau Format
+      <!-- Kartu C — warna-warni -->
+      <div data-pcard data-spread-x="30" data-spread-y="-4" data-spread-rot="8" data-start-y="26"
+        class="pcard absolute left-1/2 top-1/2 w-[min(78vw,470px,54vh)] aspect-[16/10] rounded-2xl overflow-hidden shadow-[0_30px_80px_-20px_rgba(15,23,42,0.55)] border border-slate-200/60 bg-[#fde68a]">
+        <div class="h-7 bg-[#fcd34d] flex items-center gap-1.5 px-3"><i class="w-2 h-2 rounded-full bg-slate-900/40"></i><i class="w-2 h-2 rounded-full bg-slate-900/40"></i><i class="w-2 h-2 rounded-full bg-slate-900/40"></i></div>
+        <div class="p-5 h-[calc(100%-1.75rem)] grid grid-cols-[1.1fr_1fr] gap-4">
+          <div class="flex flex-col justify-between">
+            <div>
+              <div class="text-slate-900 text-3xl font-black leading-[0.95] tracking-tight">Raka<br />Pratama</div>
+              <div class="mt-2 text-[10px] font-bold tracking-widest text-blue-700">FRONTEND DEVELOPER</div>
+            </div>
+            <div class="flex gap-2"><span class="px-2.5 py-1 rounded-full bg-slate-900 text-white text-[9px] font-bold">React</span><span class="px-2.5 py-1 rounded-full bg-white text-slate-900 text-[9px] font-bold">Node</span></div>
           </div>
-          <div
-            class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden relative group-hover:border-blue-400/60 transition-colors flex h-[140px]">
-            <div
-              class="w-1/3 h-full bg-white dark:bg-slate-800 border-r border-slate-200 dark:border-slate-800 p-3 flex flex-col gap-2">
-              <div class="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-700 mb-1"></div>
-              <div class="w-full h-1.5 bg-slate-300 dark:bg-slate-700 rounded mt-2"></div>
-              <div class="w-2/3 h-1 bg-slate-200 dark:bg-slate-800 rounded"></div>
-              <div class="w-full h-px bg-slate-200 dark:bg-slate-800 my-1"></div>
-              <div class="w-full h-1 bg-slate-200 dark:bg-slate-800 rounded"></div>
-              <div class="w-3/4 h-1 bg-slate-200 dark:bg-slate-800 rounded"></div>
-            </div>
-            <div class="flex-1 p-4 bg-white dark:bg-slate-900">
-              <div class="w-1/2 h-3 bg-slate-800 dark:bg-slate-300 rounded mb-2"></div>
-              <div class="w-1/3 h-1.5 bg-blue-500/50 rounded mb-4"></div>
-              <div class="grid grid-cols-1 gap-2">
-                <div
-                  class="h-10 bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-800 p-2 border-l-4 border-l-blue-500">
-                  <div class="w-1/2 h-1.5 bg-slate-800 dark:bg-slate-300 rounded mb-1.5"></div>
-                  <div class="w-3/4 h-1 bg-slate-400 dark:bg-slate-600 rounded"></div>
-                </div>
-              </div>
-            </div>
-            <div
-              class="absolute bottom-0 left-0 w-full h-8 bg-gradient-to-t from-slate-50 dark:from-slate-900 to-transparent">
-            </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="rounded-xl bg-blue-600"></div><div class="rounded-xl bg-white"></div>
+            <div class="rounded-xl bg-slate-900"></div><div class="rounded-xl bg-cyan-300"></div>
           </div>
         </div>
       </div>
 
-      <!-- Kartu 3: Tautan Bio Profil -->
-      <div
-        class="bg-white dark:bg-[#0B1221] border border-slate-200 dark:border-slate-800 rounded-2xl p-8 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all group flex flex-col">
-        <div
-          class="w-12 h-12 bg-blue-50 dark:bg-blue-500/10 rounded-xl flex items-center justify-center text-blue-600 dark:text-blue-400 mb-6 group-hover:scale-110 transition-transform">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-              d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9">
-            </path>
-          </svg>
-        </div>
-        <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-3">Tautan Bio Profil</h3>
-        <p class="text-slate-500 dark:text-slate-400 leading-relaxed text-[15px] flex-1">
-          Ubah pengalaman Anda menjadi situs portofolio mini. Tampilan memukau,
-          tata letak khusus ponsel, ideal untuk dipasang di bio Instagram/TikTok
-          pendukung CV utama.
-        </p>
-
-        <div class="mt-8 pt-6 border-t border-slate-100 dark:border-slate-800 w-full">
-          <div class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-4 flex items-center gap-2">
-            <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z">
-              </path>
-            </svg>
-            Pratinjau Format
+      <!-- Kartu B — editorial terang (paling depan) -->
+      <div data-pcard data-spread-x="0" data-spread-y="0" data-spread-rot="0" data-start-y="26" data-front
+        class="pcard absolute left-1/2 top-1/2 w-[min(82vw,500px,58vh)] aspect-[16/10] rounded-2xl overflow-hidden shadow-[0_40px_100px_-20px_rgba(15,23,42,0.6)] border border-slate-200 bg-[#faf7f2]">
+        <div class="h-7 bg-[#efe9df] flex items-center gap-1.5 px-3"><i class="w-2 h-2 rounded-full bg-slate-400/60"></i><i class="w-2 h-2 rounded-full bg-slate-400/60"></i><i class="w-2 h-2 rounded-full bg-slate-400/60"></i>
+          <span class="ml-3 flex-1 h-4 rounded bg-white/80 text-[8px] text-slate-400 flex items-center px-2">namamu.jagocv.com</span></div>
+        <div class="p-5 h-[calc(100%-1.75rem)] flex gap-4">
+          <div class="w-[34%] flex flex-col items-start gap-2 sm:gap-3">
+            <div class="w-10 h-10 sm:w-16 sm:h-16 flex-shrink-0 rounded-full bg-gradient-to-br from-blue-600 to-cyan-400 ring-4 ring-white"></div>
+            <div class="font-serif text-base sm:text-xl leading-tight text-slate-900">Dina<br />Maharani</div>
+            <div class="text-[9px] tracking-widest text-slate-500 font-semibold">DATA ANALYST</div>
+            <div class="hidden sm:block space-y-1.5 w-full mt-1"><div class="h-1.5 rounded bg-slate-300 w-full"></div><div class="h-1.5 rounded bg-slate-300 w-5/6"></div><div class="h-1.5 rounded bg-slate-300 w-2/3"></div></div>
           </div>
-          <div class="w-full flex justify-center">
-            <div
-              class="w-[100px] h-[140px] rounded-[1.5rem] bg-[#0F172A] border-[4px] border-slate-700 relative overflow-hidden group-hover:border-blue-500/60 transition-colors p-3 flex flex-col items-center">
-              <div class="w-2 h-0.5 bg-slate-600 rounded-full mb-3"></div>
-              <div class="w-10 h-10 rounded-full bg-slate-800 border-2 border-cyan-500 mb-2"></div>
-              <div class="w-16 h-1.5 bg-white rounded mb-1.5"></div>
-              <div class="w-10 h-1 bg-cyan-400 rounded mb-4"></div>
-              <div class="w-full space-y-2 mt-auto">
-                <div class="w-full h-5 bg-slate-800 rounded-md border border-cyan-500/40"></div>
-                <div class="w-full h-5 bg-slate-900 rounded-md border border-slate-700"></div>
-              </div>
-            </div>
+          <div class="flex-1 grid grid-rows-3 gap-2">
+            <div class="rounded-xl bg-white border border-slate-200 p-2.5 flex items-center gap-3"><div class="w-11 h-11 rounded-lg bg-blue-100"></div><div class="flex-1 space-y-1.5"><div class="h-2 w-2/3 rounded bg-slate-800"></div><div class="h-1.5 w-full rounded bg-slate-300"></div></div></div>
+            <div class="rounded-xl bg-white border border-slate-200 p-2.5 flex items-center gap-3"><div class="w-11 h-11 rounded-lg bg-amber-100"></div><div class="flex-1 space-y-1.5"><div class="h-2 w-1/2 rounded bg-slate-800"></div><div class="h-1.5 w-5/6 rounded bg-slate-300"></div></div></div>
+            <div class="rounded-xl bg-white border border-slate-200 p-2.5 flex items-center gap-3"><div class="w-11 h-11 rounded-lg bg-cyan-100"></div><div class="flex-1 space-y-1.5"><div class="h-2 w-3/5 rounded bg-slate-800"></div><div class="h-1.5 w-full rounded bg-slate-300"></div></div></div>
           </div>
         </div>
       </div>
+    </div>
+
+    <!-- CTA ke halaman daftar portofolio (halaman tujuan dibuat setelah landing selesai) -->
+    <div data-fade-by-scroll data-fade-at="0.9" class="relative z-20 flex-shrink-0 pt-8 md:pt-10">
+      <button type="button" id="btn-portfolio-showcase" data-href="/portofolio"
+        class="group inline-flex items-center gap-3 pl-7 pr-3 h-14 rounded-full bg-blue-600 hover:bg-blue-500 text-white font-bold text-base shadow-[0_14px_40px_rgba(37,99,235,0.4)] hover:-translate-y-0.5 transition-all">
+        Lihat Contoh Portofolio
+        <span class="w-9 h-9 rounded-full bg-white text-blue-600 flex items-center justify-center transition-transform duration-300 group-hover:translate-x-1">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+        </span>
+      </button>
     </div>
   </div>
 </section>
 
 <!-- ============================================================= -->
-<!-- [4] 4 LANGKAH CEPAT MENUJU KARIER SUKSES (light)                -->
-<!--     Badge + heading 2 warna + stepper + kartu simulasi AI       -->
+<!-- [3] CAPABILITY — 4 kartu layanan JagoCV (ala about-capability)   -->
 <!-- ============================================================= -->
-<section id="how-it-works" class="relative z-10 w-full py-28 px-6 bg-slate-50 dark:bg-[#0A1122] overflow-hidden">
-  <div
-    class="absolute -top-24 right-0 w-[500px] h-[400px] bg-blue-400/10 dark:bg-blue-600/10 rounded-full blur-[130px] pointer-events-none">
-  </div>
-
-  <div class="max-w-6xl mx-auto relative">
-    <div class="text-center mb-16">
-      <div
-        class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white dark:bg-blue-900/30 border border-blue-100 dark:border-blue-500/30 shadow-sm text-blue-600 dark:text-blue-400 text-[11px] font-bold tracking-widest uppercase mb-6">
-        Cara Kerja
+<section id="features" class="relative z-10 w-full py-28 md:py-36 px-5 md:px-10 bg-slate-50 dark:bg-[#0A1122] overflow-hidden rounded-t-[2.5rem] md:rounded-t-[4.5rem] -mt-10 md:-mt-[4.5rem]">
+  <div class="max-w-[1500px] mx-auto">
+    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-14 md:mb-20" data-reveal>
+      <div>
+        <div class="text-xs font-bold tracking-[0.25em] text-blue-600 dark:text-blue-400 mb-4">KEMAMPUAN JAGOCV</div>
+        <h2 class="text-4xl md:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.04] text-slate-900 dark:text-white">
+          Satu profil,<br />beragam format.
+        </h2>
       </div>
-      <h2 class="text-3xl md:text-5xl font-bold text-slate-900 dark:text-white mb-5 tracking-tight leading-tight">
-        4 Langkah Cepat Menuju<br />
-        <span class="text-blue-600 dark:text-blue-400">Karier Sukses</span>
-      </h2>
-      <p class="text-slate-500 dark:text-slate-400 text-lg max-w-2xl mx-auto">
-        Dari informasi mentah menjadi dokumen lamaran yang siap kirim dalam
-        hitungan menit—semua ditangani AI.
+      <p class="max-w-md text-slate-500 dark:text-slate-400 text-base md:text-lg leading-relaxed">
+        Cukup isi profil sekali, lalu ubah menjadi berbagai jenis dokumen yang memukau dan siap mencuri perhatian HRD.
       </p>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-      <!-- Stepper vertikal (kiri) -->
-      <ol class="lg:col-span-5 relative space-y-10">
-        <div class="absolute left-[23px] top-4 bottom-4 w-px bg-slate-200 dark:bg-slate-800 hidden sm:block"></div>
+    <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-5">
+      <!-- 01 CV ATS -->
+      <article data-reveal data-spot class="cap-card">
+        <div class="cap-visual">
+          <div class="relative w-[62%] aspect-[3/4] rounded-xl bg-white shadow-xl p-3 space-y-1.5 overflow-hidden">
+            <div class="h-2 w-1/2 rounded bg-slate-800"></div><div class="h-1.5 w-1/3 rounded bg-blue-500"></div>
+            <div class="h-px bg-slate-200 my-2"></div>
+            <div class="h-1.5 w-full rounded bg-slate-200"></div><div class="h-1.5 w-11/12 rounded bg-slate-200"></div><div class="h-1.5 w-4/5 rounded bg-slate-200"></div>
+            <div class="h-1.5 w-1/3 rounded bg-blue-500 mt-3"></div>
+            <div class="h-1.5 w-full rounded bg-slate-200"></div><div class="h-1.5 w-10/12 rounded bg-slate-200"></div>
+            <div class="cap-scan"></div>
+          </div>
+          <span class="absolute right-[14%] bottom-[16%] w-12 h-12 rounded-full bg-emerald-400 text-white flex items-center justify-center shadow-lg cap-pop">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          </span>
+        </div>
+        <div class="cap-num">01</div>
+        <h3 class="cap-title">CV Optimal ATS</h3>
+        <p class="cap-text">Tanpa tabel, tanpa grafik. Hanya gaya markdown murni dan semantik yang dirancang untuk lolos dengan sempurna di Workday, Greenhouse, dan sistem ATS perusahaan top lainnya.</p>
+      </article>
 
-        <li class="relative flex gap-6 items-start">
-          <div
-            class="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center font-bold text-lg shadow-[0_8px_20px_rgba(37,99,235,0.35)] flex-shrink-0 relative z-10">
-            1
+      <!-- 02 Portfolio web -->
+      <article data-reveal data-spot class="cap-card">
+        <div class="cap-visual">
+          <div class="w-[88%] aspect-[16/10] rounded-xl bg-white shadow-xl overflow-hidden flex cap-float">
+            <div class="w-1/4 bg-[#1e3a8a] p-2 space-y-1.5"><div class="w-5 h-5 rounded-full bg-blue-300 mx-auto"></div><div class="h-1 rounded bg-blue-200/70"></div><div class="h-1 rounded bg-blue-200/40"></div><div class="h-1 rounded bg-blue-200/40"></div></div>
+            <div class="flex-1 p-2.5 space-y-2"><div class="h-2.5 w-1/2 rounded bg-slate-800"></div><div class="h-16 rounded-lg bg-gradient-to-br from-blue-500 to-cyan-400"></div><div class="grid grid-cols-3 gap-1.5"><div class="h-6 rounded bg-amber-200"></div><div class="h-6 rounded bg-blue-100"></div><div class="h-6 rounded bg-cyan-100"></div></div></div>
           </div>
-          <div class="pt-1.5">
-            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1.5">
-              Isi Data Diri &amp; Pengalaman
-            </h3>
-            <p class="text-slate-500 dark:text-slate-400 text-[15px] leading-relaxed">
-              Masukkan riwayat pendidikan, pengalaman kerja, dan keahlian—cukup
-              sekali isi untuk semua format dokumen.
-            </p>
-          </div>
-        </li>
+        </div>
+        <div class="cap-num">02</div>
+        <h3 class="cap-title">Portfolio Web Visual</h3>
+        <p class="cap-text">Tampil menonjol secara visual di mata perekrut (manusia). Tipografi indah, menu samping, dan tata letak modern yang dikompilasi menjadi dokumen presentasi web rapi.</p>
+      </article>
 
-        <li class="relative flex gap-6 items-start">
-          <div
-            class="w-12 h-12 rounded-2xl bg-white dark:bg-[#101A30] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 flex items-center justify-center font-bold text-lg shadow-sm flex-shrink-0 relative z-10">
-            2
-          </div>
-          <div class="pt-1.5">
-            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1.5">
-              Pilih Template &amp; Format
-            </h3>
-            <p class="text-slate-500 dark:text-slate-400 text-[15px] leading-relaxed">
-              Tentukan apakah output Anda CV ATS, Web Portofolio, atau Link in
-              Bio, lalu pilih tema yang paling sesuai.
-            </p>
-          </div>
-        </li>
-
-        <li class="relative flex gap-6 items-start">
-          <div
-            class="w-12 h-12 rounded-2xl bg-white dark:bg-[#101A30] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 flex items-center justify-center font-bold text-lg shadow-sm flex-shrink-0 relative z-10">
-            3
-          </div>
-          <div class="pt-1.5">
-            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1.5">
-              AI Menyusun Otomatis
-            </h3>
-            <p class="text-slate-500 dark:text-slate-400 text-[15px] leading-relaxed">
-              AI merapikan struktur, memperkaya poin pencapaian dengan action
-              verbs, dan memastikan format lolos ATS.
-            </p>
-          </div>
-        </li>
-
-        <li class="relative flex gap-6 items-start">
-          <div
-            class="w-12 h-12 rounded-2xl bg-white dark:bg-[#101A30] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 flex items-center justify-center font-bold text-lg shadow-sm flex-shrink-0 relative z-10">
-            4
-          </div>
-          <div class="pt-1.5">
-            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1.5">
-              Unduh &amp; Bagikan
-            </h3>
-            <p class="text-slate-500 dark:text-slate-400 text-[15px] leading-relaxed">
-              Ekspor PDF berkualitas tinggi atau bagikan tautan portofolio
-              online Anda ke mana saja.
-            </p>
-          </div>
-        </li>
-      </ol>
-
-      <!-- Kartu simulasi AI (kanan) -->
-      <div class="lg:col-span-7 relative">
-        <div class="absolute inset-0 bg-blue-500/10 blur-[70px] rounded-full pointer-events-none"></div>
-        <div
-          class="relative bg-white dark:bg-[#0B1221] border border-slate-200 dark:border-slate-700/60 rounded-3xl shadow-[0_30px_70px_-20px_rgba(37,99,235,0.25)] p-6 md:p-8">
-          <!-- Header + progress -->
-          <div class="flex items-center justify-between mb-6">
-            <div class="flex items-center gap-2.5">
-              <div
-                class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-600 to-cyan-400 flex items-center justify-center">
-                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z">
-                  </path>
-                </svg>
-              </div>
-              <span class="text-sm font-bold text-slate-900 dark:text-white">AI Assistant</span>
-            </div>
-            <div
-              class="flex items-center gap-2 text-xs font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-500/10 px-3 py-1.5 rounded-full">
-              <span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></span>
-              85% Selesai
-            </div>
-          </div>
-
-          <!-- Progress bar -->
-          <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full mb-8 overflow-hidden">
-            <div class="h-full w-[85%] bg-gradient-to-r from-blue-600 to-cyan-400 rounded-full"></div>
-          </div>
-
-          <!-- Raw input -->
-          <div class="mb-6">
-            <div class="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-2">
-              Input Mentah
-            </div>
-            <div
-              class="rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
-              kerja di PT Maju Jaya, pegang sosmed, jualan naik,
-              bikin konten, dll.
-            </div>
-          </div>
-
-          <!-- Output AI -->
-          <div class="mb-8">
-            <div
-              class="text-[11px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-widest mb-2 flex items-center gap-1.5">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z">
-                </path>
-              </svg>
-              Output AI
-            </div>
-            <div
-              class="rounded-xl bg-blue-50 dark:bg-blue-500/10 border border-blue-100 dark:border-blue-500/30 p-4 text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
-              Digital Marketing Specialist yang mengelola media sosial dan
-              kampanye penjualan, meningkatkan konversi hingga 40% melalui
-              strategi konten yang terukur.
-            </div>
-          </div>
-
-          <!-- Log AI -->
-          <div class="space-y-2.5">
-            <div class="flex items-center gap-2.5 text-xs text-slate-500 dark:text-slate-400">
-              <svg class="w-4 h-4 text-emerald-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
-              </svg>
-              Struktur CV ATS terdeteksi...
-            </div>
-            <div class="flex items-center gap-2.5 text-xs text-slate-500 dark:text-slate-400">
-              <svg class="w-4 h-4 text-emerald-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
-              </svg>
-              Poin pencapaian diperkaya dengan action verbs...
-            </div>
-            <div class="flex items-center gap-2.5 text-xs text-slate-500 dark:text-slate-400">
-              <span
-                class="w-4 h-4 rounded-full border-2 border-blue-500 border-t-transparent animate-spin shrink-0"></span>
-              Menyempurnakan format akhir...
+      <!-- 03 Bio link -->
+      <article data-reveal data-spot class="cap-card">
+        <div class="cap-visual">
+          <div class="w-[38%] aspect-[9/17] rounded-[1.4rem] bg-slate-900 p-1.5 shadow-xl cap-float">
+            <div class="w-full h-full rounded-[1.1rem] bg-gradient-to-b from-blue-500 to-indigo-700 p-2.5 flex flex-col items-center gap-1.5">
+              <div class="w-8 h-8 rounded-full bg-white/90 mt-2"></div><div class="h-1.5 w-1/2 rounded bg-white/90"></div><div class="h-1 w-1/3 rounded bg-white/50 mb-1"></div>
+              <div class="w-full h-5 rounded-full bg-white/90"></div><div class="w-full h-5 rounded-full bg-white/90"></div><div class="w-full h-5 rounded-full bg-amber-300"></div><div class="w-full h-5 rounded-full bg-white/90"></div>
             </div>
           </div>
         </div>
+        <div class="cap-num">03</div>
+        <h3 class="cap-title">Tautan Bio Profil</h3>
+        <p class="cap-text">Ubah pengalaman Anda menjadi situs portofolio mini. Tampilan memukau, tata letak khusus ponsel, ideal untuk dipasang di bio Instagram/TikTok pendukung CV utama.</p>
+      </article>
+
+      <!-- 04 Custom design -->
+      <article data-reveal data-spot class="cap-card cap-card-accent">
+        <div class="cap-visual">
+          <div class="relative w-[80%] aspect-[16/11]">
+            <div class="absolute inset-0 rounded-xl bg-white/95 shadow-xl p-3 grid grid-cols-[1fr_1.3fr] gap-2">
+              <div class="space-y-1.5"><div class="h-2.5 w-3/4 rounded bg-slate-800"></div><div class="h-1.5 rounded bg-slate-300"></div><div class="h-1.5 w-4/5 rounded bg-slate-300"></div>
+                <div class="flex gap-1.5 pt-2"><i class="w-4 h-4 rounded-full bg-blue-600"></i><i class="w-4 h-4 rounded-full bg-amber-400"></i><i class="w-4 h-4 rounded-full bg-cyan-400"></i><i class="w-4 h-4 rounded-full bg-rose-400"></i></div></div>
+              <div class="rounded-lg bg-gradient-to-br from-fuchsia-400 via-blue-500 to-cyan-300"></div>
+            </div>
+            <svg class="absolute -right-3 -bottom-4 w-14 h-14 text-amber-300 cap-pen drop-shadow-lg" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+          </div>
+        </div>
+        <div class="cap-num">04</div>
+        <h3 class="cap-title">Custom Design</h3>
+        <p class="cap-text">Ingin portofolio dengan desain yang benar-benar milikmu? Ceritakan konsep, warna, dan referensimu langsung ke admin lewat WhatsApp, lalu kami wujudkan desain khusus untuk portofolio webmu.</p>
+        <!-- TODO: ganti dengan nomor admin, mis. https://wa.me/62812xxxxxxx?text=... -->
+        <a id="btn-custom-wa" href="https://wa.me/?text=Halo%20Admin%20JagoCV%2C%20saya%20ingin%20custom%20design%20portofolio."
+          target="_blank" rel="noopener noreferrer"
+          class="mt-6 inline-flex items-center gap-2 px-5 h-11 rounded-full bg-white text-blue-700 text-sm font-bold hover:bg-blue-50 transition-colors">
+          Chat Admin via WhatsApp
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+        </a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================= -->
+<!-- [4] 4 LANGKAH — timeline horizontal + visual kertas (scroll-driven) -->
+<!-- ============================================================= -->
+<section id="how-it-works" data-steps-scroll
+  class="relative z-10 w-full h-[480vh] bg-gradient-to-b from-[#1736a0] via-[#102a85] to-[#0b1a4a] rounded-t-[2.5rem] md:rounded-t-[4.5rem] -mt-10 md:-mt-[4.5rem]">
+  <div class="sticky top-0 h-screen w-full overflow-hidden flex flex-col items-center px-5 md:px-10 pt-[88px] pb-6 rounded-t-[2.5rem] md:rounded-t-[4.5rem]">
+    <div aria-hidden="true" class="absolute -top-40 left-1/2 -translate-x-1/2 w-[900px] h-[900px] rounded-full bg-blue-400/20 blur-[140px] pointer-events-none"></div>
+
+    <div class="relative z-10 text-center flex-shrink-0">
+      <div class="text-[11px] font-bold tracking-[0.25em] text-blue-200 mb-2">CARA KERJA</div>
+      <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-tight">
+        4 langkah cepat untuk mengisi CV
+      </h2>
+    </div>
+
+    <!-- Timeline horizontal -->
+    <div class="relative z-20 w-full max-w-4xl mt-6 md:mt-8 flex-shrink-0">
+      <div data-steps-track class="relative h-[72px] mx-auto">
+        <div class="absolute left-6 right-6 top-6 h-[2px] bg-white/20 rounded">
+          <div data-steps-fill class="h-full bg-white rounded" style="width:0"></div>
+        </div>
+        <button type="button" data-step-bullet="0" data-state="active" class="step-bullet" aria-label="Langkah 1: Isi Data Diri dan Pengalaman"><span class="step-dot">1</span><span class="step-label">Isi Data</span></button>
+        <button type="button" data-step-bullet="1" data-state="upcoming" class="step-bullet" aria-label="Langkah 2: Pilih Template dan Format"><span class="step-dot">2</span><span class="step-label">Template</span></button>
+        <button type="button" data-step-bullet="2" data-state="upcoming" class="step-bullet" aria-label="Langkah 3: AI Menyusun Otomatis"><span class="step-dot">3</span><span class="step-label">AI Menyusun</span></button>
+        <button type="button" data-step-bullet="3" data-state="upcoming" class="step-bullet" aria-label="Langkah 4: Unduh dan Bagikan"><span class="step-dot">4</span><span class="step-label">Unduh</span></button>
+      </div>
+
+      <!-- Teks langkah aktif -->
+      <div class="relative h-[84px] md:h-[76px] mt-2 text-center">
+        <div data-step-text class="step-text">
+          <h3>Isi Data Diri &amp; Pengalaman</h3>
+          <p>Masukkan riwayat pendidikan, pengalaman kerja, dan keahlian—cukup sekali isi untuk semua format dokumen.</p>
+        </div>
+        <div data-step-text class="step-text">
+          <h3>Pilih Template &amp; Format</h3>
+          <p>Tentukan apakah output Anda CV ATS, Web Portofolio, atau Link in Bio, lalu pilih tema yang paling sesuai.</p>
+        </div>
+        <div data-step-text class="step-text">
+          <h3>AI Menyusun Otomatis</h3>
+          <p>AI merapikan struktur, memperkaya poin pencapaian dengan action verbs, dan memastikan format lolos ATS.</p>
+        </div>
+        <div data-step-text class="step-text">
+          <h3>Unduh &amp; Bagikan</h3>
+          <p>Ekspor PDF berkualitas tinggi atau bagikan tautan portofolio online Anda ke mana saja.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panggung kertas: kursor di sini + scroll ke kanan = langkah berikutnya -->
+    <div data-steps-stage class="relative z-10 w-full flex-1 min-h-0 [perspective:1400px] cursor-ew-resize">
+      <!-- 1. Isi data -->
+      <div data-step-slide class="step-slide">
+        <div class="step-paper">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-cyan-400 flex-shrink-0"></div>
+            <div class="flex-1 space-y-1.5"><div class="h-2 w-2/3 rounded bg-slate-800"></div><div class="h-1.5 w-1/3 rounded bg-slate-300"></div></div>
+          </div>
+          <div class="step-field"><i></i><b style="width:calc(var(--act,0) * 78%)"></b></div>
+          <div class="step-field"><i></i><b style="width:calc(var(--act,0) * 64%)"></b></div>
+          <div class="step-field"><i></i><b style="width:calc(var(--act,0) * 90%)"></b></div>
+          <div class="step-field"><i></i><b style="width:calc(var(--act,0) * 52%)"></b><em class="step-caret"></em></div>
+        </div>
+        <span class="step-chip" style="top:8%;right:-6%;transform:scale(calc(.4 + var(--act,0) * .6));opacity:var(--act,0)">Pendidikan</span>
+        <span class="step-chip step-chip-amber" style="bottom:18%;left:-10%;transform:scale(calc(.4 + var(--act,0) * .6));opacity:var(--act,0)">Pengalaman</span>
+      </div>
+
+      <!-- 2. Template -->
+      <div data-step-slide class="step-slide">
+        <div class="step-paper">
+          <div class="flex gap-1.5 mb-3">
+            <span class="step-pill step-pill-on">CV ATS</span><span class="step-pill">Web</span><span class="step-pill">Bio</span>
+          </div>
+          <div class="space-y-2">
+            <div class="step-thumb"><i class="bg-slate-800"></i><span></span></div>
+            <div class="step-thumb step-thumb-on" style="box-shadow:0 0 0 calc(var(--act,0) * 3px) #2563eb"><i class="bg-blue-600"></i><span></span>
+              <u style="transform:scale(var(--act,0))">✓</u></div>
+            <div class="step-thumb"><i class="bg-amber-400"></i><span></span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. AI -->
+      <div data-step-slide class="step-slide">
+        <div class="step-paper">
+          <div class="flex items-center justify-between mb-3">
+            <div class="space-y-1.5 flex-1"><div class="h-2 w-1/2 rounded bg-slate-800"></div><div class="h-1.5 w-1/3 rounded bg-blue-500"></div></div>
+            <span class="step-ai" style="transform:rotate(calc(var(--act,0) * 360deg)) scale(calc(.6 + var(--act,0) * .4))">AI</span>
+          </div>
+          <div class="step-line" style="width:calc(var(--act,0) * 100%)"></div>
+          <div class="step-line" style="width:calc(var(--act,0) * 92%)"></div>
+          <div class="step-line" style="width:calc(var(--act,0) * 78%)"></div>
+          <div class="step-line step-line-blue" style="width:calc(var(--act,0) * 40%)"></div>
+          <div class="step-line" style="width:calc(var(--act,0) * 96%)"></div>
+          <div class="step-line" style="width:calc(var(--act,0) * 84%)"></div>
+          <div class="mt-3 h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r from-blue-500 to-cyan-400" style="width:calc(var(--act,0) * 100%)"></div></div>
+          <div class="mt-1.5 text-[9px] font-bold text-blue-600 text-right">ATS ✓ <span style="opacity:var(--act,0)">100%</span></div>
+        </div>
+      </div>
+
+      <!-- 4. Unduh -->
+      <div data-step-slide class="step-slide">
+        <div class="step-paper !p-0 overflow-hidden flex">
+          <div class="w-[34%] bg-[#1e3a8a] p-3 space-y-2">
+            <div class="w-8 h-8 rounded-full bg-blue-300 mx-auto"></div>
+            <div class="h-1.5 rounded bg-blue-200/80"></div><div class="h-1.5 rounded bg-blue-200/50"></div><div class="h-1.5 w-2/3 rounded bg-blue-200/50"></div>
+          </div>
+          <div class="flex-1 p-3 space-y-2">
+            <div class="h-2.5 w-3/4 rounded bg-slate-800"></div><div class="h-1.5 w-1/2 rounded bg-blue-500"></div>
+            <div class="h-1.5 rounded bg-slate-200 mt-3"></div><div class="h-1.5 w-11/12 rounded bg-slate-200"></div><div class="h-1.5 w-4/5 rounded bg-slate-200"></div>
+            <div class="h-1.5 w-1/3 rounded bg-blue-500 mt-3"></div><div class="h-1.5 rounded bg-slate-200"></div><div class="h-1.5 w-10/12 rounded bg-slate-200"></div>
+          </div>
+        </div>
+        <span class="step-badge" style="transform:scale(var(--act,0)) rotate(calc((1 - var(--act,0)) * -40deg))">PDF</span>
+        <span class="step-chip" style="bottom:-6%;left:50%;margin-left:-70px;transform:translateY(calc((1 - var(--act,0)) * 20px));opacity:var(--act,0)">⬇ Unduh · namamu.jagocv.com</span>
       </div>
     </div>
   </div>
@@ -1319,7 +1100,7 @@
 <!-- ============================================================= -->
 <!-- [9] CTA — kartu navy rounded dengan glow + dekorasi lingkaran  -->
 <!-- ============================================================= -->
-<section class="relative z-10 w-full py-24 px-6 bg-slate-50 dark:bg-[#0A1122] overflow-hidden">
+<section id="landing-end" class="relative z-10 w-full py-24 px-6 bg-slate-50 dark:bg-[#0A1122] overflow-hidden rounded-b-[2.5rem] md:rounded-b-[4.5rem]">
   <div
     class="relative max-w-6xl mx-auto rounded-[2.5rem] bg-[#0A1122] overflow-hidden px-6 py-20 md:py-24 text-center shadow-2xl">
     <!-- Glow utama -->
@@ -1369,21 +1150,14 @@
 <!-- ============================================================= -->
 <!-- [10] FOOTER — gelap: brand, Produk, Bantuan & Ketentuan, Social -->
 <!-- ============================================================= -->
-<footer class="relative z-10 w-full bg-[#070B16] dark:bg-[#070B16] py-16 px-6">
-  <div class="max-w-7xl mx-auto">
+<footer id="landing-footer" class="footer-reveal relative z-0 w-full bg-[#070B16] dark:bg-[#070B16] pt-16 px-6 overflow-hidden">
+  <div data-footer-inner class="relative z-10 max-w-7xl mx-auto will-change-transform">
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
       <!-- Brand -->
       <div class="flex flex-col gap-4">
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white text-sm">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z">
-              </path>
-            </svg>
-          </div>
-          <span class="font-bold text-white tracking-wide text-lg">jago<span class="text-blue-400">CV</span></span>
-        </div>
+        <a href="#hero" data-scroll-to="#hero" aria-label="JagoCV — ke atas" class="block w-fit">
+          <img src="/brand/logo-white.png" alt="JagoCV" width="150" height="47" class="h-10 w-auto" />
+        </a>
         <p class="text-sm text-slate-400 leading-relaxed max-w-xs">
           Platform kecerdasan buatan terdepan untuk merancang CV ramah ATS,
           portofolio digital, dan surat lamaran kerja terpersonalisasi dalam
@@ -1460,4 +1234,5 @@
       </div>
     </div>
   </div>
+  <div aria-hidden="true" class="relative z-0 mt-6 -mb-[0.16em] text-center select-none pointer-events-none font-extrabold tracking-tighter leading-none text-[22vw] md:text-[17vw] text-transparent bg-clip-text bg-gradient-to-b from-white/15 to-white/0">JagoCV</div>
 </footer>
