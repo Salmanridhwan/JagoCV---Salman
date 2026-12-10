@@ -5,6 +5,7 @@ import { mockDashboardData } from "./data";
 
 import { bindRouterEvents, launchDashboardApp } from "./views/router";
 import { bindAuthEvents } from "./views/auth";
+import { initAuthVisualEffects } from "./views/auth-visuals";
 import { populateDashboard } from "./views/dashboard";
 import {
   bindCvBuilderEvents,
@@ -85,6 +86,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Bind auth forms & buttons (login, register, Google Sign-In)
   bindAuthEvents();
+  initAuthVisualEffects();
 
   // Tombol "Salin Teks" & "Unduh PDF" pada halaman hasil CV.
   bindCvResultActions();
