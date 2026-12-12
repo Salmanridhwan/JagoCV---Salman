@@ -24,6 +24,10 @@ if ($method !== 'POST' && $method !== 'GET' && $method !== 'DELETE') {
 }
 
 $user = require_user();
+
+// Jenis dokumen: ?type=cv (default) | resume | portfolio
+$TYPE_MAP = ['cv' => 'ATS CV', 'resume' => 'Visual Resume', 'portfolio' => 'Web Portfolio'];
+$docType = $TYPE_MAP[(string) ($_GET['type'] ?? 'cv')] ?? 'ATS CV';
 $userId = (int) $user['id'];
 
 // ══ DRAFT CV PER AKUN (?draft=1) ═══════════════════════════════════
@@ -72,18 +76,50 @@ if (isset($_GET['draft'])) {
 
 // ══ DOKUMEN CV (GET daftar / POST simpan) ═══════════════════════════
 
+if ($method === 'GET' && isset($_GET['id'])) {
+    // Detail satu CV milik user (beserta payload form) — untuk buka/edit/unduh.
+    $stmt = db()->prepare(
+        'SELECT d.id, d.doc_code, d.title, d.type, d.status, dd.payload
+         FROM documents d
+         LEFT JOIN document_details dd ON dd.document_id = d.id
+         WHERE d.id = ? AND d.user_id = ?'
+    );
+    $stmt->execute([(int) $_GET['id'], $userId]);
+    $row = $stmt->fetch();
+    if (!$row) {
+        json_fail('Dokumen tidak ditemukan.', 404);
+    }
+    $payload = $row['payload'] ? json_decode((string) $row['payload'], true) : null;
+    unset($row['payload']);
+    json_response(true, ['document' => $row, 'payload' => is_array($payload) ? $payload : null]);
+}
+
 if ($method === 'GET') {
     // Daftar CV milik user (metadata saja, tanpa payload besar).
     $stmt = db()->prepare(
-        'SELECT d.id, d.doc_code, d.title, d.type, d.status, d.created_at
+        'SELECT d.id, d.doc_code, d.title, d.type, d.status, d.created_at, d.updated_at
          FROM documents d
-         WHERE d.user_id = ? AND d.type = "ATS CV"
+         WHERE d.user_id = ?
          ORDER BY d.created_at DESC
          LIMIT 50'
     );
-    $stmt->execute([(int) $user['id']]);
+    $stmt->execute([$userId]);
 
     json_response(true, ['documents' => $stmt->fetchAll()]);
+}
+
+if ($method === 'DELETE') {
+    // Hapus CV milik user (document_details ikut terhapus via ON DELETE CASCADE).
+    $id = (int) ($_GET['id'] ?? 0);
+    if ($id <= 0) {
+        json_fail('ID dokumen tidak valid.');
+    }
+    $stmt = db()->prepare('DELETE FROM documents WHERE id = ? AND user_id = ?');
+    $stmt->execute([$id, $userId]);
+    if ($stmt->rowCount() === 0) {
+        json_fail('Dokumen tidak ditemukan.', 404);
+    }
+    json_response(true, ['message' => 'Dokumen dihapus.']);
 }
 
 // ── POST: simpan CV baru ─────────────────────────────────────────────
@@ -122,9 +158,9 @@ try {
     // 1. Metadata dokumen (tabel documents sudah ada dari jagocv.sql).
     $stmt = db()->prepare(
         'INSERT INTO documents (user_id, doc_code, title, type, status)
-         VALUES (?, ?, ?, "ATS CV", "Selesai")'
+         VALUES (?, ?, ?, ?, "Selesai")'
     );
-    $stmt->execute([(int) $user['id'], $docCode, $title]);
+    $stmt->execute([(int) $user['id'], $docCode, $title, $docType]);
     $documentId = (int) db()->lastInsertId();
 
     // 2. Payload lengkap form (butuh tabel document_details — jalankan
@@ -153,7 +189,7 @@ json_response(true, [
         'id'      => $documentId,
         'doc_code' => $docCode,
         'title'   => $title,
-        'type'    => 'ATS CV',
+        'type'    => $docType,
         'status'  => 'Selesai',
     ],
 ]);

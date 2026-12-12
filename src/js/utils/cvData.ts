@@ -22,6 +22,10 @@ const API_BASE =
   (import.meta.env?.VITE_API_BASE_URL as string | undefined) ||
   resolveBackendBase();
 
+export function apiBase(): string {
+  return API_BASE;
+}
+
 function resolveBackendBase(): string {
   if (typeof window === "undefined") return "";
   const { origin, pathname } = window.location;
@@ -889,6 +893,10 @@ export function bindCvResultActions(): void {
   const btnPdf = document.getElementById("btn-download-cv-pdf");
   btnCopy?.addEventListener("click", copyCvText);
   btnPdf?.addEventListener("click", downloadCvPdf);
+  document.getElementById("btn-result-to-dashboard-cv")?.addEventListener("click", () => {
+    hideAllViews();
+    showView(document.getElementById("view-dashboard"));
+  });
 }
 
 // ── Simpan ke backend (MySQL/phpMyAdmin) ─────────────────────────────
@@ -928,6 +936,7 @@ export async function saveCvToServer(data: CvFormData): Promise<boolean> {
       return false;
     }
 
+    window.dispatchEvent(new Event("jagocv:docs-changed"));
     showToast(
       `CV tersimpan sebagai ${result.document?.doc_code ?? "dokumen baru"} di akun Anda ✅`,
     );
@@ -1005,4 +1014,106 @@ export async function generateCvFromManualForm(): Promise<void> {
   hideAllViews();
   showView(document.getElementById("view-cv-result"));
   showToast("CV ATS berhasil dibuat! Pratinjau dokumen siap diperiksa. ✨");
+}
+
+
+// ── Dokumen CV di server (dipakai dashboard "Dokumen Saya") ──────────
+
+export interface ServerCvDoc {
+  id: number;
+  doc_code: string;
+  title: string;
+  type: string;
+  status: "Draf" | "Selesai" | "Diterbitkan";
+  created_at: string;
+  updated_at: string;
+}
+
+function authJsonHeaders(): Record<string, string> {
+  return { "Content-Type": "application/json", Authorization: `Bearer ${getToken() ?? ""}` };
+}
+
+/** Daftar CV milik akun yang login. Kosong bila belum login / server mati. */
+export async function fetchCvDocuments(): Promise<ServerCvDoc[]> {
+  if (!getToken()) return [];
+  try {
+    const res = await fetch(`${API_BASE}/cv.php`, { headers: authJsonHeaders() });
+    const json = await res.json().catch(() => null);
+    return json?.ok && Array.isArray(json.documents) ? json.documents : [];
+  } catch {
+    return [];
+  }
+}
+
+async function fetchCvPayload(id: number): Promise<CvFormData | null> {
+  try {
+    const res = await fetch(`${API_BASE}/cv.php?id=${id}`, { headers: authJsonHeaders() });
+    const json = await res.json().catch(() => null);
+    if (!json?.ok || !json.payload) {
+      showToast(json?.message ?? "Detail CV tidak ditemukan.");
+      return null;
+    }
+    return normalizeDraft(json.payload);
+  } catch {
+    showToast("Server tidak terjangkau.");
+    return null;
+  }
+}
+
+export async function deleteCvDocument(id: number): Promise<boolean> {
+  try {
+    const res = await fetch(`${API_BASE}/cv.php?id=${id}`, {
+      method: "DELETE",
+      headers: authJsonHeaders(),
+    });
+    const json = await res.json().catch(() => null);
+    if (!json?.ok) showToast(json?.message ?? "Gagal menghapus dokumen.");
+    return !!json?.ok;
+  } catch {
+    showToast("Server tidak terjangkau.");
+    return false;
+  }
+}
+
+/** Salin CV yang sudah ada sebagai dokumen baru (tanpa memotong poin). */
+export async function duplicateCvDocument(id: number): Promise<boolean> {
+  const data = await fetchCvPayload(id);
+  if (!data) return false;
+  data.full_name = `${data.full_name} (salinan)`;
+  try {
+    const res = await fetch(`${API_BASE}/cv.php`, {
+      method: "POST",
+      headers: authJsonHeaders(),
+      body: JSON.stringify(data),
+    });
+    const json = await res.json().catch(() => null);
+    if (!json?.ok) showToast(json?.message ?? "Gagal menduplikasi dokumen.");
+    return !!json?.ok;
+  } catch {
+    showToast("Server tidak terjangkau.");
+    return false;
+  }
+}
+
+/** Buka CV tersimpan di halaman hasil; opsional langsung memicu unduh PDF. */
+export async function openCvDocument(id: number, download = false): Promise<void> {
+  const data = await fetchCvPayload(id);
+  if (!data) return;
+  renderCvResult(data, document.getElementById("view-cv-result"));
+  hideAllViews();
+  showView(document.getElementById("view-cv-result"));
+  window.scrollTo(0, 0);
+  if (download) setTimeout(() => downloadCvPdf(), 300);
+}
+
+/** Muat CV tersimpan ke form builder untuk diedit (disimpan sebagai CV baru). */
+export async function editCvDocument(id: number): Promise<void> {
+  const data = await fetchCvPayload(id);
+  if (!data) return;
+  clearCvFormDom();
+  restoreCvFormFromDraft(data);
+  hideAllViews();
+  showView(document.getElementById("view-create-cv"));
+  window.scrollTo(0, 0);
+  showToast("CV dimuat ke form. Ubah lalu hasilkan lagi untuk menyimpan sebagai CV baru.");
 }
