@@ -1,3 +1,4 @@
+import { bindPortfolioFormEvents } from "../utils/portfolio";
 // Portfolio Builder Logic
 
 export function registerPortfolioBuilderGlobals(): void {
@@ -143,4 +144,6 @@ export function bindPortfolioBuilderEvents(): void {
       );
     });
   }
+
+  bindPortfolioFormEvents();
 }

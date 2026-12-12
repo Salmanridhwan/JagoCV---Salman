@@ -14,6 +14,11 @@ import {
   editResumeDocument,
   duplicateResumeDocument,
 } from "../utils/resume";
+import {
+  openPortfolioDocument,
+  editPortfolioDocument,
+  duplicatePortfolioDocument,
+} from "../utils/portfolio";
 
 // ─── Populate profile data ────────────────────────────────────────────────────
 
@@ -164,6 +169,22 @@ function matchesFilter(doc: Doc, filter: string): boolean {
   return false;
 }
 
+function openDoc(doc: Doc, download = false): Promise<void> {
+  if (doc.type === "Visual Resume") return openResumeDocument(doc.dbId, download);
+  if (doc.type === "Web Portfolio") return openPortfolioDocument(doc.dbId);
+  return openCvDocument(doc.dbId, download);
+}
+function editDoc(doc: Doc): Promise<void> {
+  if (doc.type === "Visual Resume") return editResumeDocument(doc.dbId);
+  if (doc.type === "Web Portfolio") return editPortfolioDocument(doc.dbId);
+  return editCvDocument(doc.dbId);
+}
+function dupDoc(doc: Doc): Promise<boolean> {
+  if (doc.type === "Visual Resume") return duplicateResumeDocument(doc.dbId);
+  if (doc.type === "Web Portfolio") return duplicatePortfolioDocument(doc.dbId);
+  return duplicateCvDocument(doc.dbId);
+}
+
 // ─── Dashboard controller ────────────────────────────────────────────────────
 
 function initDashboardUi(): void {
@@ -207,16 +228,16 @@ function initDashboardUi(): void {
     const toast = (m: string) => (window as any).showToast?.(m);
     switch (btn.dataset.act) {
       case "open":
-        void (doc.type === "Visual Resume" ? openResumeDocument(doc.dbId) : openCvDocument(doc.dbId));
+        void openDoc(doc);
         break;
       case "edit":
-        void (doc.type === "Visual Resume" ? editResumeDocument(doc.dbId) : editCvDocument(doc.dbId));
+        void editDoc(doc);
         break;
       case "dl":
-        void (doc.type === "Visual Resume" ? openResumeDocument(doc.dbId, true) : openCvDocument(doc.dbId, true));
+        void openDoc(doc, true);
         break;
       case "dup":
-        void (doc.type === "Visual Resume" ? duplicateResumeDocument(doc.dbId) : duplicateCvDocument(doc.dbId)).then(async (ok) => {
+        void dupDoc(doc).then(async (ok) => {
           if (ok) {
             toast("Dokumen diduplikasi");
             await refresh();
