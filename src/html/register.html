@@ -17,20 +17,7 @@
     </div>
   </div>
 
-  <header class="auth-header absolute left-0 right-0 top-0 z-20 flex items-center justify-between px-5 py-5 sm:px-8 sm:py-7 lg:px-12">
-    <div
-      class="group flex w-fit cursor-pointer items-center"
-      onclick="
-        document.getElementById('view-register').classList.remove('flex');
-        document.getElementById('view-register').classList.add('hidden');
-        document.getElementById('view-landing').classList.remove('hidden');
-        document
-          .getElementById('view-landing')
-          .classList.add('flex', 'flex-col');
-      "
-    >
-      <img src="/brand/logo-white.png" alt="JagoCV" width="150" height="47" class="h-9 w-auto md:h-10" />
-    </div>
+  <header class="auth-header pointer-events-none absolute left-6 top-6 z-20">
     <button
       onclick="
         document.getElementById('view-register').classList.remove('flex');
@@ -40,7 +27,7 @@
           .getElementById('view-landing')
           .classList.add('flex', 'flex-col');
       "
-      class="hidden items-center gap-2 rounded-full border border-white/30 bg-white/15 px-4 py-2.5 text-sm font-bold text-white shadow-sm backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-white/25 sm:inline-flex"
+      class="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/15 px-4 py-2.5 text-sm font-bold text-white shadow-sm backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-white/25"
     >
       <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
       Kembali
@@ -54,7 +41,7 @@
           .getElementById('view-landing')
           .classList.add('flex', 'flex-col');
       "
-      class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/30 bg-white/15 text-white shadow-sm backdrop-blur-md transition hover:bg-white/25 sm:hidden"
+      class="hidden h-10 w-10 items-center justify-center rounded-full border border-white/30 bg-white/15 text-white shadow-sm backdrop-blur-md transition hover:bg-white/25"
     >
       <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
     </button>
@@ -65,6 +52,9 @@
       <div class="auth-card-shine" aria-hidden="true"></div>
       <div class="auth-card-content relative z-10">
         <div class="mb-5 text-center">
+          <div class="mb-5 flex items-center justify-center">
+            <img src="/brand/logo.png" alt="JagoCV" width="150" height="47" class="h-10 w-auto" />
+          </div>
           <span class="mb-2 inline-flex items-center gap-2 rounded-full bg-[#EEF3FF] px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#1B58D8]"><span class="h-1.5 w-1.5 rounded-full bg-[#1B58D8]"></span> Mulai gratis</span>
           <h1 id="register-heading" class="font-display mb-1.5 text-2xl font-extrabold tracking-tight text-[#0F2557] sm:text-[1.8rem]">Buat Akun Baru</h1>
           <p class="text-sm text-[#475569]">Bangun CV yang membuka peluang baru.</p>
@@ -106,7 +96,23 @@
               </div>
             </div>
             <div>
-              <label class="mb-1.5 block text-sm font-bold text-[#475569]">Password</label>
+              <div class="mb-1.5 flex items-center justify-between">
+                <label class="text-sm font-bold text-[#475569]">Password</label>
+                <div class="auth-password-info relative">
+                  <button type="button" class="auth-password-info-trigger flex h-5 w-5 items-center justify-center rounded-full border border-[#BFDBFE] bg-[#EFF6FF] text-xs font-bold text-[#1D6FE2] transition-colors hover:bg-[#DBEAFE]" data-password-info-trigger aria-label="Ketentuan keamanan password" aria-expanded="false" aria-controls="register-password-info" aria-describedby="register-password-info">
+                    ?
+                  </button>
+                  <div id="register-password-info" class="auth-password-info-popover" role="tooltip" aria-hidden="true">
+                    <p class="mb-2 font-bold">Ketentuan Keamanan Password:</p>
+                    <ul class="list-disc space-y-1 pl-4">
+                      <li>Minimal <strong>8 karakter</strong></li>
+                      <li>Kombinasi <strong>huruf besar &amp; huruf kecil</strong></li>
+                      <li>Mengandung <strong>angka (0–9)</strong></li>
+                      <li>Mengandung <strong>simbol/karakter khusus</strong> (contoh: @ # $ ! % * ? &amp;)</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
               <div class="auth-input-shell">
                 <svg class="auth-input-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M7 10V7a5 5 0 0110 0v3m-11 0h12a2 2 0 012 2v7a2 2 0 01-2 2H6a2 2 0 01-2-2v-7a2 2 0 012-2zm5 4v3"></path></svg>
                 <input type="password" id="register-password" class="auth-input auth-input-password w-full rounded-2xl border px-4 py-3 text-[#0F2557] shadow-sm transition-all" placeholder="Minimal 8 karakter" />

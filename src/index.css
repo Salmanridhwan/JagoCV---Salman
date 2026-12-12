@@ -315,6 +315,43 @@
   outline: none;
 }
 
+.auth-password-info-trigger:hover,
+.auth-password-info-trigger:focus-visible {
+  background: #dbeafe;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(29, 111, 226, 0.14);
+}
+
+.auth-password-info-popover {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 10px);
+  z-index: 30;
+  width: 17rem;
+  max-width: min(17rem, calc(100vw - 6rem));
+  padding: 0.875rem 1rem;
+  border: 1px solid #bfdbfe;
+  border-radius: 0.875rem;
+  background: #0f2557;
+  color: #fff;
+  box-shadow: 0 12px 30px rgba(15, 37, 87, 0.24);
+  font-size: 0.75rem;
+  line-height: 1.45;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px) scale(0.97);
+  transform-origin: bottom right;
+  transition: opacity 160ms ease, transform 160ms ease, visibility 160ms ease;
+  visibility: hidden;
+}
+
+.auth-password-info-popover.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+  visibility: visible;
+}
+
 .auth-google-button:hover {
   border-color: #a7bff0;
   background: #f4f7fe;

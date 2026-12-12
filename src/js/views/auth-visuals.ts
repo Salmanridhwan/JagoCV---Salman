@@ -65,6 +65,55 @@ export function initAuthVisualEffects(): void {
     });
 
   document
+    .querySelectorAll<HTMLButtonElement>("[data-password-info-trigger]")
+    .forEach((button) => {
+      const container = button.closest<HTMLElement>(".auth-password-info");
+      const popoverId = button.getAttribute("aria-controls");
+      const popover = popoverId
+        ? document.getElementById(popoverId)
+        : null;
+      if (!container || !popover) return;
+
+      let isPinnedOpen = false;
+      const setOpen = (isOpen: boolean): void => {
+        popover.classList.toggle("is-open", isOpen);
+        popover.setAttribute("aria-hidden", String(!isOpen));
+        button.setAttribute("aria-expanded", String(isOpen));
+      };
+
+      container.addEventListener("mouseenter", () => setOpen(true));
+      container.addEventListener("mouseleave", () => {
+        if (!isPinnedOpen) setOpen(false);
+      });
+      button.addEventListener("focus", () => setOpen(true));
+      button.addEventListener("click", () => {
+        isPinnedOpen = !isPinnedOpen;
+        setOpen(isPinnedOpen);
+      });
+      container.addEventListener("focusout", (event) => {
+        if (
+          !isPinnedOpen &&
+          event.relatedTarget instanceof Node &&
+          !container.contains(event.relatedTarget)
+        ) {
+          setOpen(false);
+        }
+      });
+      document.addEventListener("click", (event) => {
+        if (event.target instanceof Node && !container.contains(event.target)) {
+          isPinnedOpen = false;
+          setOpen(false);
+        }
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          isPinnedOpen = false;
+          setOpen(false);
+        }
+      });
+    });
+
+  document
     .querySelectorAll<HTMLInputElement>("#register-password")
     .forEach((input) => {
       const meter = document.querySelector<HTMLElement>(
