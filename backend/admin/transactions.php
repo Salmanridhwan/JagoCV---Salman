@@ -217,7 +217,11 @@ if ($httpMethod === 'GET' && ($_GET['export'] ?? '') === 'csv') {
             (int) $row['points'],
             trxStatusLabel((string) $row['ui_status']),
             (string) $row['created_at'],
-            (string) ($row['expires_effective'] ?? ''),
+            // Batas bayar hanya untuk pembayaran yang masih pending/kedaluwarsa;
+            // bonus pendaftaran & pemakaian poin tidak punya batas bayar.
+            $row['type'] === 'purchase' && in_array($row['ui_status'], ['pending', 'expired'], true)
+                ? (string) ($row['expires_effective'] ?? '')
+                : '',
         ]);
     }
     fclose($out);
@@ -295,7 +299,12 @@ if ($httpMethod === 'GET' && isset($_GET['id'])) {
             'status'            => $trx['ui_status'],          // status tampilan (pending lewat batas → expired)
             'status_label'      => trxStatusLabel((string) $trx['ui_status']),
             'stored_status'     => $trx['status'],             // isi kolom DB apa adanya
-            'expires_at'        => $trx['expires_effective'] ?? null,
+            // Batas bayar hanya bermakna untuk pembayaran yang masih pending/kedaluwarsa.
+            // Bonus pendaftaran & pemakaian poin bukan pembayaran → jangan dipaksakan.
+            'expires_at'        => $trx['type'] === 'purchase'
+                && in_array($trx['ui_status'], ['pending', 'expired'], true)
+                    ? ($trx['expires_effective'] ?? null)
+                    : null,
             'created_at'        => $trx['created_at'],
             'can_void'          => $trx['status'] === 'pending' && $trx['type'] === 'purchase',
         ],
@@ -402,6 +411,13 @@ $summary = [
 ];
 $summary['total_problem'] = $summary['total_pending'] + $summary['total_expired'] + $summary['total_failed'];
 
+// Jumlah baris pembayaran/top-up di SELURUH ledger (tanpa filter). Dipakai UI
+// untuk membedakan "belum ada transaksi pembayaran" dari "tidak ada hasil
+// filter" — bonus pendaftaran & pemakaian poin bukan pembayaran.
+$summary['total_payments'] = (int) $pdo->query(
+    "SELECT COUNT(*) FROM point_transactions WHERE type = 'purchase'"
+)->fetchColumn();
+
 // ── Opsi filter (diambil dari data nyata, bukan daftar karangan) ──────
 
 $methodRows = $pdo->query(
@@ -439,7 +455,7 @@ if ($page > $totalPages && $total > 0) {
 }
 
 $listStmt = $pdo->prepare(
-    'SELECT trx.id, trx.type, trx.points, trx.package_code, pkg.name AS package_name,
+    'SELECT trx.id, trx.type, trx.points, trx.description, trx.package_code, pkg.name AS package_name,
             trx.payment_method, trx.payment_ref, trx.amount,
             ' . TRX_UI_STATUS_SQL . ' AS ui_status,
             ' . TRX_EXPIRES_SQL . ' AS expires_effective,
@@ -459,6 +475,7 @@ $transactions = array_map(static function (array $r): array {
         'payment_ref'   => $r['payment_ref'] ?? null,
         'type'          => (string) $r['type'],
         'type_label'    => trxTypeLabel((string) $r['type']),
+        'description'   => (string) ($r['description'] ?? ''),
         'package_code'  => $r['package_code'] ?? null,
         'package_name'  => $r['package_name'] ?? null,
         'points'        => (int) $r['points'],

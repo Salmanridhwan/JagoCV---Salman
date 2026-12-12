@@ -21,7 +21,10 @@ try {
     db(); // Memicu koneksi; PDO melempar exception bila MySQL mati.
     $dbConnected = true;
 
-    $expected = ['users', 'documents', 'subscriptions', 'topup_packages', 'point_transactions', 'document_details'];
+    $expected = [
+        'users', 'documents', 'subscriptions', 'topup_packages', 'point_transactions',
+        'document_details', 'templates', 'token_packages', 'audit_logs',
+    ];
     foreach ($expected as $table) {
         try {
             $stmt = db()->prepare('SELECT 1 FROM `' . $table . '` LIMIT 1');

@@ -27,6 +27,7 @@ interface TrxRow {
   payment_ref: string | null;
   type: string;
   type_label: string;
+  description: string;
   package_code: string | null;
   package_name: string | null;
   points: number;
@@ -48,6 +49,8 @@ interface TransactionsPage {
     total_expired: number;
     total_failed: number;
     total_problem: number;
+    /** Jumlah baris pembayaran/top-up di seluruh ledger (bukan bonus/pemakaian). */
+    total_payments: number;
   };
   filters: {
     methods: { code: string; label: string; total: number }[];
@@ -233,7 +236,11 @@ function frame(): string {
           </span>
         </div>
         <p class="mt-3 text-3xl font-extrabold text-emerald-950 tracking-tight">${formatRupiah(s?.successful_revenue ?? 0)}</p>
-        <p class="mt-1 text-[11px] text-emerald-900/70">Dari ${formatAngka(s?.total_success ?? 0)} transaksi sukses</p>
+        <p class="mt-1 text-[11px] text-emerald-900/70">${
+          (s?.total_payments ?? 0) > 0
+            ? `Dari ${formatAngka(s?.total_success ?? 0)} transaksi sukses`
+            : "Belum ada transaksi pembayaran tercatat"
+        }</p>
       </div>
 
       <div class="rounded-2xl bg-[#fbd9dd] p-5">
@@ -282,7 +289,7 @@ function frame(): string {
           { value: "all", label: "Semua Metode" },
           ...(state.data?.filters.methods ?? []).map((m) => ({ value: m.code, label: `${m.label} (${m.total})` })),
         ], "card")}
-        <div class="relative ml-auto flex-1 sm:flex-none sm:w-[15rem] min-w-[9rem] max-w-[16rem]">
+        <div class="relative ml-auto basis-full min-w-0 sm:basis-0 sm:flex-1 sm:min-w-[12rem]">
           <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"></path></svg>
           <input id="trx-search" type="text" placeholder="ID TRX / Pengguna..." value="${esc(state.q)}"
                  class="w-full rounded-full bg-slate-100/80 border border-transparent focus:border-slate-300 focus:bg-white pl-9 pr-4 py-2 text-sm outline-none">
@@ -297,9 +304,28 @@ function frame(): string {
 
 function render(): void {
   const host = el();
+
+  // Render ulang (termasuk polling 30 detik) tidak boleh menghentikan pengetikan
+  // di kolom pencarian: simpan draf, fokus, dan posisi kursor lebih dulu, lalu
+  // kembalikan setelah kerangka baru terpasang.
+  const prevSearch = host.querySelector<HTMLInputElement>("#trx-search");
+  const searchFocused = prevSearch !== null && document.activeElement === prevSearch;
+  const draft = prevSearch ? prevSearch.value : state.q;
+  const caret = prevSearch?.selectionStart ?? null;
+
   host.innerHTML = frame();
   paintPanel();
   bind();
+
+  if (searchFocused) {
+    const nextSearch = host.querySelector<HTMLInputElement>("#trx-search");
+    if (nextSearch) {
+      nextSearch.value = draft;
+      nextSearch.focus();
+      const pos = caret ?? nextSearch.value.length;
+      nextSearch.setSelectionRange(pos, pos);
+    }
+  }
 }
 
 function paintPanel(): void {
@@ -310,8 +336,10 @@ function paintPanel(): void {
 
   const from = d && d.total > 0 ? (d.page - 1) * d.per_page + 1 : 0;
   const to = d ? Math.min(d.page * d.per_page, d.total) : 0;
+  const noPaymentData = (d?.summary.total_payments ?? 0) === 0;
 
   panel.innerHTML = `
+    ${noPaymentData ? noPaymentBanner() : ""}
     <div class="overflow-x-auto px-2 pb-2">
       <table class="w-full text-sm">
         <thead>
@@ -343,6 +371,26 @@ function paintPanel(): void {
     </div>`;
 }
 
+/**
+ * Keterangan saat ledger belum berisi satu pun baris `purchase`.
+ * Bonus pendaftaran & pemakaian poin bukan pembayaran, jadi nominal Rupiah
+ * dan metode tidak boleh dikarang — cukup jelaskan datanya belum tersedia.
+ */
+function noPaymentBanner(): string {
+  return `
+    <div class="mx-4 mt-4 flex items-start gap-3 rounded-xl border border-amber-100 bg-amber-50 px-4 py-3">
+      <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"></circle><path d="M12 8v4m0 4h.01"></path>
+      </svg>
+      <p class="text-[11px] leading-relaxed text-amber-800">
+        <span class="font-bold">Belum ada data pembayaran.</span>
+        Baris di bawah ini hanya mencatat bonus pendaftaran dan pemakaian poin dari pengujian, sehingga
+        nominal Rupiah dan metode pembayaran belum tersedia. Data pembayaran akan tercatat setelah
+        pengguna menyelesaikan checkout paket.
+      </p>
+    </div>`;
+}
+
 /** Empty state: bedakan "belum ada data sama sekali" dari "filter tidak ketemu". */
 function emptyState(): string {
   const filtered =
@@ -356,7 +404,7 @@ function emptyState(): string {
     <p class="text-xs text-slate-400 mt-1 max-w-md mx-auto">
       ${filtered
         ? "Coba longgarkan status, periode, metode pembayaran, atau kata kunci pencarian."
-        : "Transaksi muncul di sini setelah pengguna memulai pembayaran dari halaman Pricing (checkout.php)."}
+        : "Belum ada transaksi pembayaran tercatat. Transaksi akan muncul di sini setelah pengguna memulai pembayaran dari halaman Pricing (checkout.php)."}
     </p>
   </td></tr>`;
 }
@@ -385,13 +433,8 @@ function rowHtml(tr: TrxRow): string {
           </div>
         </div>
       </td>
-      <td class="py-4 px-2 align-top whitespace-nowrap">
-        ${tr.amount === null
-          ? `<span class="text-slate-300 font-semibold">—</span>`
-          : `<p class="font-bold text-slate-900">${formatRupiah(tr.amount)}</p>`}
-        <p class="text-[10px] text-slate-400">${tr.points >= 0 ? "+" : ""}${formatAngka(tr.points)} poin${tr.package_name ? ` · ${esc(tr.package_name)}` : ""}</p>
-      </td>
-      <td class="py-4 px-2 align-top">${methodChip(tr)}</td>
+      <td class="py-4 px-2 align-top whitespace-nowrap">${nominalCell(tr)}</td>
+      <td class="py-4 px-2 align-top">${methodCell(tr)}</td>
       <td class="py-4 px-2 align-top whitespace-nowrap">
         <p class="font-medium text-slate-600">${esc(formatWaktu(tr.created_at))}</p>
         ${timeHint(tr)}
@@ -470,12 +513,98 @@ function bindAvatarFallbacks(scope: ParentNode): void {
   });
 }
 
-function methodChip(tr: TrxRow): string {
-  // Transaksi tanpa metode (bonus pendaftaran / pemakaian poin) diberi chip
-  // netral berisi jenis transaksinya supaya kolom tetap informatif.
-  if (!tr.method || tr.method === "—") {
-    return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500">${esc(tr.type_label)}</span>`;
+/* ── Nominal & metode: diturunkan dari JENIS transaksi ───────────────
+ * Ledger `point_transactions` menampung tiga jenis baris:
+ *   purchase     → pembayaran/top-up paket: punya `amount` (Rupiah) + `payment_method`
+ *   signup_bonus → bonus pendaftaran: hanya poin, TANPA nominal/metode
+ *   usage        → pemakaian poin: poin negatif, TANPA nominal/metode
+ * Karena itu kolom nominal tidak boleh sekadar `amount ?? "—"`, dan kolom
+ * metode tidak boleh diisi label jenis transaksi (menyesatkan seolah bonus
+ * adalah pembayaran ber-metode).
+ */
+
+type NominalTone = "money" | "in" | "out" | "warn";
+
+interface NominalSource {
+  type: string;
+  type_label: string;
+  amount: number | null;
+  points: number;
+  package_name?: string | null;
+  description?: string | null;
+}
+
+interface NominalView {
+  value: string;
+  note: string;
+  tone: NominalTone;
+}
+
+const NOMINAL_TONE_CLASS: Record<NominalTone, string> = {
+  money: "text-slate-900",
+  in: "text-emerald-700",
+  out: "text-rose-600",
+  warn: "text-amber-600",
+};
+
+/** Nilai utama kolom "Jumlah Nominal" sesuai jenis transaksi. */
+function nominalView(tr: NominalSource): NominalView {
+  if (tr.type === "purchase") {
+    const note = [
+      `${tr.points >= 0 ? "+" : ""}${formatAngka(tr.points)} poin`,
+      tr.package_name ?? "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    return tr.amount === null
+      ? { value: "Nominal belum tercatat", note, tone: "warn" }
+      : { value: formatRupiah(tr.amount), note, tone: "money" };
   }
+
+  if (tr.type === "signup_bonus") {
+    return {
+      value: `Bonus +${formatAngka(Math.abs(tr.points))} poin`,
+      note: tr.description || tr.type_label,
+      tone: "in",
+    };
+  }
+
+  if (tr.type === "usage") {
+    return {
+      value: `${formatAngka(tr.points)} poin`,
+      note: tr.description || tr.type_label,
+      tone: "out",
+    };
+  }
+
+  // Jenis lain (mis. penyesuaian admin): utamakan nominal bila memang ada.
+  return tr.amount !== null
+    ? { value: formatRupiah(tr.amount), note: tr.type_label, tone: "money" }
+    : {
+        value: `${tr.points >= 0 ? "+" : ""}${formatAngka(tr.points)} poin`,
+        note: tr.description || tr.type_label,
+        tone: tr.points >= 0 ? "in" : "out",
+      };
+}
+
+function nominalCell(tr: TrxRow): string {
+  const nv = nominalView(tr);
+  return `<p class="font-bold ${NOMINAL_TONE_CLASS[nv.tone]}">${esc(nv.value)}</p>
+    <p class="text-[10px] text-slate-400 max-w-[15rem] truncate" title="${esc(nv.note)}">${esc(nv.note)}</p>`;
+}
+
+/** Alasan kolom metode kosong — dipakai chip maupun modal detail. */
+function emptyMethodNote(type: string): string {
+  return type === "purchase" ? "Belum tercatat" : "Tidak berlaku";
+}
+
+/** Kolom metode: chip hanya untuk baris yang memang punya metode pembayaran. */
+function methodCell(tr: TrxRow): string {
+  if (!tr.method || tr.method === "—") {
+    return `<p class="font-semibold text-slate-300">—</p>
+      <p class="text-[10px] text-slate-400">${esc(emptyMethodNote(tr.type))}</p>`;
+  }
+
   const cls = tr.method_icon === "qr" ? "bg-teal-50 text-teal-700" : "bg-sky-50 text-sky-700";
   const glyph = tr.method_icon === "qr"
     ? `<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"></path>`
@@ -653,13 +782,18 @@ function bind(): void {
   );
   bindOutsideClick();
 
-  // Pencarian lokal halaman
+  // Pencarian lokal halaman: TIDAK mencari per ketikan (tanpa debounce/input)
+  // dan tidak memicu submit form/reload — pencarian hanya dijalankan saat Enter.
   const search = host.querySelector("#trx-search") as HTMLInputElement | null;
-  search?.addEventListener("input", debounce(() => {
-    state.q = search.value.trim();
+  search?.addEventListener("keydown", (e: KeyboardEvent) => {
+    if (e.key !== "Enter") return;
+    e.preventDefault(); // cegah submit implisit / reload halaman
+    const q = search.value.trim();
+    if (q === state.q && state.page === 1) return;
+    state.q = q;
     state.page = 1;
     void loadTransactions();
-  }, 350));
+  });
 
   // Paginasi
   host.querySelectorAll<HTMLButtonElement>("#trx-pager [data-page]").forEach((b) =>
@@ -722,16 +856,20 @@ async function openDetail(id: number): Promise<void> {
   const t = data.transaction;
   const u = data.user;
   const name = `${u.first_name} ${u.last_name}`.trim();
+  const nv = nominalView(t);
+  // Baris non-pembayaran tidak punya metode — jangan tampilkan "—" saja di judul.
+  const methodText = t.method === "—" ? emptyMethodNote(t.type) : t.method;
 
   const modal = openModal({
-    title: `${t.trx_code} — ${t.method}`,
+    title: `${t.trx_code} — ${t.method === "—" ? t.type_label : t.method}`,
     subtitle: `${t.type_label} · ${formatWaktu(t.created_at)}`,
     wide: true,
     body: `
       <div class="grid sm:grid-cols-4 gap-3 text-center text-xs mb-5">
         <div class="rounded-xl bg-slate-50 border border-slate-100 p-3">
-          <p class="text-slate-400 font-bold text-[10px]">NOMINAL</p>
-          <p class="font-bold text-slate-800 mt-1">${t.amount === null ? "—" : formatRupiah(t.amount)}</p>
+          <p class="text-slate-400 font-bold text-[10px]">NILAI TRANSAKSI</p>
+          <p class="font-bold mt-1 ${NOMINAL_TONE_CLASS[nv.tone]}">${esc(nv.value)}</p>
+          <p class="text-[10px] text-slate-400 mt-0.5 truncate" title="${esc(nv.note)}">${esc(nv.note)}</p>
         </div>
         <div class="rounded-xl bg-slate-50 border border-slate-100 p-3">
           <p class="text-slate-400 font-bold text-[10px]">POIN</p>
@@ -743,7 +881,9 @@ async function openDetail(id: number): Promise<void> {
         </div>
         <div class="rounded-xl bg-slate-50 border border-slate-100 p-3">
           <p class="text-slate-400 font-bold text-[10px]">BATAS BAYAR</p>
-          <p class="font-bold text-slate-800 mt-1">${t.expires_at ? esc(formatWaktu(t.expires_at)) : "—"}</p>
+          <p class="font-bold text-slate-800 mt-1">${
+            t.expires_at ? esc(formatWaktu(t.expires_at)) : t.type === "purchase" ? "—" : "Tidak berlaku"
+          }</p>
         </div>
       </div>
 
@@ -753,14 +893,16 @@ async function openDetail(id: number): Promise<void> {
           <div class="flex justify-between gap-3"><dt class="text-slate-400">ID transaksi</dt><dd class="font-bold text-slate-700">${esc(t.trx_code)}</dd></div>
           <div class="flex justify-between gap-3"><dt class="text-slate-400">Referensi gateway</dt><dd class="font-mono text-slate-700">${esc(t.payment_ref ?? "—")}</dd></div>
           <div class="flex justify-between gap-3"><dt class="text-slate-400">Jenis</dt><dd class="font-semibold text-slate-700">${esc(t.type_label)}</dd></div>
-          <div class="flex justify-between gap-3"><dt class="text-slate-400">Metode</dt><dd class="font-semibold text-slate-700">${esc(t.method)}</dd></div>
+          <div class="flex justify-between gap-3"><dt class="text-slate-400">Metode</dt><dd class="font-semibold text-slate-700">${esc(methodText)}</dd></div>
           <div class="flex justify-between gap-3"><dt class="text-slate-400">Status tersimpan (DB)</dt><dd class="font-mono text-slate-500">${esc(t.stored_status)}</dd></div>
           <div class="flex justify-between gap-3 sm:col-span-2"><dt class="text-slate-400">Keterangan</dt><dd class="font-medium text-slate-700 text-right">${esc(t.description || "—")}</dd></div>
         </dl>
-        <p class="text-[10px] text-slate-400 mt-3">
-          Kolom <span class="font-semibold">status</span> di database tetap <span class="font-mono">${esc(t.stored_status)}</span>;
-          label "${esc(t.status_label)}" dihitung dari batas bayar (created_at + 1 jam) sesuai aturan checkout.php.
-        </p>
+        ${t.type === "purchase"
+          ? `<p class="text-[10px] text-slate-400 mt-3">
+               Kolom <span class="font-semibold">status</span> di database tetap <span class="font-mono">${esc(t.stored_status)}</span>;
+               label "${esc(t.status_label)}" dihitung dari batas bayar (created_at + 1 jam) sesuai aturan checkout.php.
+             </p>`
+          : ""}
       </div>
 
       <div class="rounded-xl border border-slate-100 p-4 mb-5">
@@ -842,14 +984,4 @@ async function voidTransaction(id: number): Promise<void> {
   } catch (e) {
     showToast((e as Error).message, "error");
   }
-}
-
-// ── Util ─────────────────────────────────────────────────────────────
-
-function debounce(fn: () => void, ms: number): () => void {
-  let t: number | undefined;
-  return () => {
-    window.clearTimeout(t);
-    t = window.setTimeout(fn, ms);
-  };
 }

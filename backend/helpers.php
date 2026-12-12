@@ -8,6 +8,50 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/config.php';
 
+// ── Jaga respons tetap JSON saat terjadi error PHP tak tertangani ────
+// Tanpa ini, fatal error (mis. tabel belum dimigrasi) dikirim sebagai HTML
+// dengan status 200 sehingga frontend gagal mem-parse JSON dan hanya bisa
+// menampilkan "Terjadi kesalahan pada server" tanpa petunjuk penyebabnya.
+function api_fatal_json(): void
+{
+    if (headers_sent()) {
+        return;
+    }
+    http_response_code(500);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(
+        ['ok' => false, 'message' => 'Terjadi kesalahan pada server. Silakan coba lagi.'],
+        JSON_UNESCAPED_UNICODE
+    );
+}
+
+// Exception tak tertangkap (termasuk PDOException) → JSON 500, detail ke log.
+set_exception_handler(static function (Throwable $e): void {
+    error_log(sprintf(
+        'API exception: %s in %s:%d',
+        $e->getMessage(),
+        $e->getFile(),
+        $e->getLine()
+    ));
+    api_fatal_json();
+});
+
+// Fatal error (E_ERROR/E_PARSE/…) → JSON 500, detail ke log Apache.
+register_shutdown_function(static function (): void {
+    $err = error_get_last();
+    $fatal = [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR];
+    if ($err === null || !in_array($err['type'], $fatal, true)) {
+        return;
+    }
+    error_log(sprintf(
+        'API fatal error: %s in %s:%d',
+        $err['message'],
+        $err['file'],
+        $err['line']
+    ));
+    api_fatal_json();
+});
+
 // ── Respons JSON ─────────────────────────────────────────────────────
 
 function json_response(bool $ok, array $data = [], int $status = 200): never
