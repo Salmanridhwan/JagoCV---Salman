@@ -1,3 +1,4 @@
+import { bindShowcaseEvents } from "./views/showcase";
 import { initTheme, bindThemeToggles } from "./utils/theme";
 import { registerGlobalToast } from "./utils/toast";
 import { checkSession, getStoredUser, type AuthUser } from "./utils/auth";
@@ -74,6 +75,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initLandingNav();
   initHero3D();
   initLandingSections();
+  bindShowcaseEvents();
   bindModalEvents();
   // Halaman Edit Profil (form + simpan + sinkron ke profil/topbar)
   bindEditProfileEvents();

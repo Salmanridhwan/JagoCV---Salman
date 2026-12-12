@@ -1,5 +1,6 @@
 // Dashboard view: populate user data, render recent-doc cards, grid/list toggle
 
+import { openAdminWhatsApp } from "../utils/whatsapp";
 import type { UserDashboardData } from "../types";
 import {
   fetchCvDocuments,
@@ -41,20 +42,11 @@ function populateProfileData(data: UserDashboardData): void {
 }
 
 // ─── Konfigurasi WhatsApp admin ──────────────────────────────────────────────
-// Nomor WhatsApp admin (format internasional tanpa "+").
-const ADMIN_WHATSAPP_NUMBER = "6282115190863";
 const CUSTOM_WA_TEXT =
   "Halo Admin JagoCV, saya ingin memesan custom design portofolio web.";
 
-function openAdminWhatsApp(): void {
-  const base = ADMIN_WHATSAPP_NUMBER
-    ? `https://wa.me/${ADMIN_WHATSAPP_NUMBER}`
-    : "https://wa.me/";
-  window.open(
-    `${base}?text=${encodeURIComponent(CUSTOM_WA_TEXT)}`,
-    "_blank",
-    "noopener,noreferrer",
-  );
+function openCustomWhatsApp(): void {
+  openAdminWhatsApp(CUSTOM_WA_TEXT);
 }
 
 // ─── Render docs ─────────────────────────────────────────────────────────────
@@ -300,7 +292,7 @@ function initDashboardUi(): void {
   document.getElementById("btn-build-portfolio")?.addEventListener("click", () => setChooser(false));
   document.getElementById("btn-custom-wa")?.addEventListener("click", () => {
     setChooser(false);
-    openAdminWhatsApp();
+    openCustomWhatsApp();
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
@@ -315,7 +307,7 @@ function initDashboardUi(): void {
     if (target === "cv") document.getElementById("btn-create-cv")?.click();
     else if (target === "resume") document.getElementById("btn-design-resume")?.click();
     else if (target === "portfolio") setChooser(true);
-    else if (target === "custom") openAdminWhatsApp();
+    else if (target === "custom") openCustomWhatsApp();
   };
   const root = document.getElementById("dash-root");
   root?.addEventListener("click", (e) => {

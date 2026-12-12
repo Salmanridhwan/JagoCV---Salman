@@ -8,6 +8,11 @@ import { showToast } from "./toast";
 import { spendPointForGenerate } from "./points";
 import { hideAllViews, showView } from "../views/router";
 import { escapeHtml, fmtMonth, apiBase } from "./cvData";
+import { Repeatable, type Entry } from "./repeatable";
+
+export interface ResumeExp { company: string; position: string; start: string; end: string; current: boolean; desc: string }
+export interface ResumeEdu { institution: string; degree: string; start: string; end: string }
+export interface ResumeProj { name: string; url: string; desc: string }
 
 export interface ResumeData {
   full_name: string; // nama (dipakai backend untuk judul dokumen)
@@ -18,19 +23,9 @@ export interface ResumeData {
   location: string;
   linkedin: string;
   summary: string;
-  exp_company: string;
-  exp_position: string;
-  exp_start: string;
-  exp_end: string;
-  exp_current: boolean;
-  exp_desc: string;
-  edu_institution: string;
-  edu_degree: string;
-  edu_start: string;
-  edu_end: string;
-  proj_name: string;
-  proj_url: string;
-  proj_desc: string;
+  experiences: ResumeExp[];
+  education: ResumeEdu[];
+  projects: ResumeProj[];
   skills: string[];
   theme: number;
   photo_data_url: string | null;
@@ -46,19 +41,34 @@ const FIELD_MAP: Record<string, keyof ResumeData> = {
   location: "location",
   linkedin: "linkedin",
   summary: "summary",
-  exp_company: "exp_company",
-  exp_position: "exp_position",
-  exp_start: "exp_start",
-  exp_end: "exp_end",
-  exp_desc: "exp_desc",
-  edu_institution: "edu_institution",
-  edu_degree: "edu_degree",
-  edu_start: "edu_start",
-  edu_end: "edu_end",
-  proj_name: "proj_name",
-  proj_url: "proj_url",
-  proj_desc: "proj_desc",
 };
+
+const expList = new Repeatable({ stepId: "resume-step-2", attr: "data-rf", prefix: "exp_", emptyText: "Belum ada pengalaman. Klik \"Tambah Peran\" untuk menambah.", onChange: () => updateResumeLivePreview() });
+const eduList = new Repeatable({ stepId: "resume-step-3", attr: "data-rf", prefix: "edu_", emptyText: "Belum ada pendidikan. Klik \"Tambah Pendidikan\" untuk menambah.", onChange: () => updateResumeLivePreview() });
+const projList = new Repeatable({ stepId: "resume-step-4", attr: "data-rf", prefix: "proj_", emptyText: "Belum ada proyek. Klik \"Tambah Proyek\" untuk menambah.", onChange: () => updateResumeLivePreview() });
+
+const str = (v: unknown): string => (typeof v === "string" ? v : "");
+
+/** Resume lama menyimpan satu pengalaman/pendidikan/proyek sebagai field datar. */
+function normalizeResume(raw: ResumeData): ResumeData {
+  const d = raw as unknown as Record<string, unknown>;
+  const flat = (k: string): string => str(d[k]);
+  if (!Array.isArray(d.experiences)) {
+    d.experiences = flat("exp_company") || flat("exp_position")
+      ? [{ company: flat("exp_company"), position: flat("exp_position"), start: flat("exp_start"), end: flat("exp_end"), current: !!d.exp_current, desc: flat("exp_desc") }]
+      : [];
+  }
+  if (!Array.isArray(d.education)) {
+    d.education = flat("edu_institution") || flat("edu_degree")
+      ? [{ institution: flat("edu_institution"), degree: flat("edu_degree"), start: flat("edu_start"), end: flat("edu_end") }]
+      : [];
+  }
+  if (!Array.isArray(d.projects)) {
+    d.projects = flat("proj_name") ? [{ name: flat("proj_name"), url: flat("proj_url"), desc: flat("proj_desc") }] : [];
+  }
+  if (!Array.isArray(d.skills)) d.skills = [];
+  return d as unknown as ResumeData;
+}
 
 let selectedTheme = 0;
 let photoDataUrl: string | null = null;
@@ -87,47 +97,60 @@ function fields(): HTMLInputElement[] {
   return Array.from(document.querySelectorAll<HTMLInputElement>("#view-design-resume [data-rf]"));
 }
 
+const REPEAT_PREFIX = /^(exp|edu|proj)_/;
+
 export function collectResumeForm(): ResumeData {
   const data: ResumeData = {
     full_name: "", target_role: "", website: "", email: "", phone: "", location: "",
-    linkedin: "", summary: "", exp_company: "", exp_position: "", exp_start: "",
-    exp_end: "", exp_current: false, exp_desc: "", edu_institution: "", edu_degree: "",
-    edu_start: "", edu_end: "", proj_name: "", proj_url: "", proj_desc: "",
+    linkedin: "", summary: "", experiences: [], education: [], projects: [],
     skills: [], theme: selectedTheme, photo_data_url: photoDataUrl,
   };
   fields().forEach((el) => {
     const key = el.dataset.rf ?? "";
+    if (REPEAT_PREFIX.test(key) || key === "photo") return;
     const val = (el.value ?? "").trim();
-    if (key === "exp_current") data.exp_current = el.checked;
-    else if (key === "skills") {
+    if (key === "skills") {
       data.skills = val.split(/[,\n]/).map((x) => x.trim()).filter(Boolean);
     } else if (FIELD_MAP[key]) {
       (data as unknown as Record<string, unknown>)[FIELD_MAP[key]] = val;
     }
   });
-  if (data.exp_current) data.exp_end = "";
+  data.experiences = expList.collect().map((e) => ({
+    company: str(e.company), position: str(e.position), start: str(e.start),
+    end: e.current ? "" : str(e.end), current: !!e.current, desc: str(e.desc),
+  }));
+  data.education = eduList.collect().map((e) => ({
+    institution: str(e.institution), degree: str(e.degree), start: str(e.start), end: str(e.end),
+  }));
+  data.projects = projList.collect().map((e) => ({ name: str(e.name), url: str(e.url), desc: str(e.desc) }));
   return data;
 }
 
 export function clearResumeForm(): void {
   fields().forEach((el) => {
+    if (REPEAT_PREFIX.test(el.dataset.rf ?? "")) return;
     if (el.type === "checkbox") el.checked = false;
     else if (el.type !== "file") el.value = "";
   });
+  expList.reset();
+  eduList.reset();
+  projList.reset();
   photoDataUrl = null;
   setPhotoPreview(null);
   updateResumeLivePreview();
 }
 
-export function fillResumeForm(d: ResumeData): void {
-  const inverse: Record<string, string> = {};
-  Object.entries(FIELD_MAP).forEach(([k, v]) => (inverse[v] = k));
+export function fillResumeForm(raw: ResumeData): void {
+  const d = normalizeResume(raw);
   fields().forEach((el) => {
     const key = el.dataset.rf ?? "";
-    if (key === "exp_current") el.checked = !!d.exp_current;
-    else if (key === "skills") el.value = (d.skills ?? []).join(", ");
+    if (REPEAT_PREFIX.test(key) || key === "photo") return;
+    if (key === "skills") el.value = (d.skills ?? []).join(", ");
     else if (FIELD_MAP[key]) el.value = String((d as unknown as Record<string, unknown>)[FIELD_MAP[key]] ?? "");
   });
+  expList.fill(d.experiences as unknown as Entry[]);
+  eduList.fill(d.education as unknown as Entry[]);
+  projList.fill(d.projects as unknown as Entry[]);
   photoDataUrl = d.photo_data_url ?? null;
   setPhotoPreview(photoDataUrl);
   setTheme(Number.isInteger(d.theme) ? d.theme : 0);
@@ -204,8 +227,9 @@ function period(start: string, end: string, current: boolean): string {
   return [s, e].filter(Boolean).join(" - ");
 }
 
-export function renderResume(d: ResumeData, root: HTMLElement | null): void {
+export function renderResume(raw: ResumeData, root: HTMLElement | null): void {
   if (!root) return;
+  const d = normalizeResume(raw);
   const t = THEMES[d.theme] ?? THEMES[0];
   const e = escapeHtml;
   const names = d.full_name.split(" ");
@@ -251,12 +275,12 @@ export function renderResume(d: ResumeData, root: HTMLElement | null): void {
 
   const sections: string[] = [];
   if (d.summary) sections.push(`<section style="margin-bottom:2rem">${heading("Tentang Saya")}<p style="line-height:1.7">${e(d.summary)}</p></section>`);
-  if (d.exp_company || d.exp_position)
-    sections.push(`<section style="margin-bottom:2rem">${heading("Pengalaman")}${timeline(d.exp_position || d.exp_company, d.exp_position ? d.exp_company : "", period(d.exp_start, d.exp_end, d.exp_current), d.exp_desc)}</section>`);
-  if (d.edu_institution || d.edu_degree)
-    sections.push(`<section style="margin-bottom:2rem">${heading("Pendidikan")}${timeline(d.edu_institution || d.edu_degree, d.edu_institution ? d.edu_degree : "", [d.edu_start, d.edu_end].filter(Boolean).join(" - "), "")}</section>`);
-  if (d.proj_name)
-    sections.push(`<section>${heading("Proyek")}${timeline(d.proj_name, d.proj_url, "", d.proj_desc)}</section>`);
+  if (d.experiences.length)
+    sections.push(`<section style="margin-bottom:2rem">${heading("Pengalaman")}${d.experiences.map((x) => timeline(x.position || x.company, x.position ? x.company : "", period(x.start, x.end, x.current), x.desc)).join("")}</section>`);
+  if (d.education.length)
+    sections.push(`<section style="margin-bottom:2rem">${heading("Pendidikan")}${d.education.map((x) => timeline(x.institution || x.degree, x.institution ? x.degree : "", [x.start, x.end].filter(Boolean).join(" - "), "")).join("")}</section>`);
+  if (d.projects.length)
+    sections.push(`<section>${heading("Proyek")}${d.projects.map((x) => timeline(x.name, x.url, "", x.desc)).join("")}</section>`);
 
   const nameBlock = `<h1 style="font-size:2.5rem;font-weight:800;line-height:1.1;letter-spacing:-.02em">${e(first)} <span style="color:${t.accent}">${e(rest)}</span></h1>
      ${d.target_role ? `<h2 style="font-size:1.1rem;margin-top:.5rem;color:${muted}">${e(d.target_role)}</h2>` : ""}
@@ -315,7 +339,7 @@ async function fetchResume(id: number): Promise<ResumeData | null> {
       showToast(json?.message ?? "Detail resume tidak ditemukan.");
       return null;
     }
-    return json.payload as ResumeData;
+    return normalizeResume(json.payload as ResumeData);
   } catch {
     showToast("Server tidak terjangkau.");
     return null;
@@ -423,14 +447,13 @@ export function updateResumeLivePreview(): void {
   const inner = document.getElementById("resume-live-inner");
   if (!box || !inner) return;
   const d = collectResumeForm();
-  const demo = !d.full_name && !d.summary && !d.exp_company && !d.edu_institution;
+  const demo = !d.full_name && !d.summary && !d.experiences.length && !d.education.length;
   if (!d.full_name) d.full_name = "Nama Anda";
   if (!d.target_role) d.target_role = "Headline profesional";
   if (demo) {
     d.summary = "Ringkasan singkat tentang Anda akan tampil di sini.";
     d.email = d.email || "email@contoh.com";
-    d.exp_company = "Nama Perusahaan";
-    d.exp_position = "Posisi Anda";
+    d.experiences = [{ company: "Nama Perusahaan", position: "Posisi Anda", start: "", end: "", current: false, desc: "" }];
     d.skills = d.skills.length ? d.skills : ["Keahlian 1", "Keahlian 2"];
   }
   renderResume(d, inner);
@@ -443,6 +466,9 @@ export function updateResumeLivePreview(): void {
 }
 
 export function bindResumeFormEvents(): void {
+  expList.init();
+  eduList.init();
+  projList.init();
   const manual = document.getElementById("container-resume-manual");
   manual?.addEventListener("input", updateResumeLivePreview);
   manual?.addEventListener("change", updateResumeLivePreview);

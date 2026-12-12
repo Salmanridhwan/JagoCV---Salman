@@ -8,6 +8,11 @@ import { showToast } from "./toast";
 import { spendPointForGenerate } from "./points";
 import { hideAllViews, showView } from "../views/router";
 import { escapeHtml, apiBase } from "./cvData";
+import { Repeatable, type Entry } from "./repeatable";
+
+export interface PfProj { name: string; url: string; desc: string }
+export interface PfExp { company: string; position: string; start: string; end: string; current: boolean; desc: string }
+export interface PfEdu { institution: string; degree: string; start: string; end: string }
 
 export interface PortfolioData {
   full_name: string;
@@ -21,18 +26,9 @@ export interface PortfolioData {
   l1_url: string;
   l2_title: string;
   l2_url: string;
-  proj_name: string;
-  proj_url: string;
-  proj_desc: string;
-  exp_company: string;
-  exp_position: string;
-  exp_start: string;
-  exp_end: string;
-  exp_desc: string;
-  edu_institution: string;
-  edu_degree: string;
-  edu_start: string;
-  edu_end: string;
+  projects: PfProj[];
+  experiences: PfExp[];
+  education: PfEdu[];
   skills: string[];
   accent: string;
   font: string;
@@ -43,8 +39,6 @@ export interface PortfolioData {
 
 const TEXT_FIELDS = [
   "slug", "location", "emoji", "bio", "about", "l1_title", "l1_url", "l2_title", "l2_url",
-  "proj_name", "proj_url", "proj_desc", "exp_company", "exp_position", "exp_start", "exp_end",
-  "exp_desc", "edu_institution", "edu_degree", "edu_start", "edu_end",
 ] as const;
 
 const LAYOUT_COUNT = 6; // Bento Gelap, Linktree Neon, Standar Klasik, Dev Terminal, Editorial Serif, Aura Kaca
@@ -54,6 +48,29 @@ const FONTS: Record<string, string> = {
   tech: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
   playful: "'Trebuchet MS', 'Comic Sans MS', 'Segoe UI Rounded', system-ui, sans-serif",
 };
+
+const projList = new Repeatable({ stepId: "portfolio-step-3", attr: "data-pf", prefix: "proj_", emptyText: "Belum ada proyek. Klik \"Tambah Proyek\" untuk menambah.", onChange: () => updatePortfolioLivePreview() });
+const expList = new Repeatable({ stepId: "portfolio-step-4", attr: "data-pf", prefix: "exp_", emptyText: "Belum ada pengalaman. Klik \"Tambah Peran\" untuk menambah.", onChange: () => updatePortfolioLivePreview() });
+const eduList = new Repeatable({ stepId: "portfolio-step-5", attr: "data-pf", prefix: "edu_", emptyText: "Belum ada pendidikan. Klik \"Tambah Pendidikan\" untuk menambah.", onChange: () => updatePortfolioLivePreview() });
+const REPEAT_PREFIX = /^(exp|edu|proj)_/;
+const str = (v: unknown): string => (typeof v === "string" ? v : "");
+
+/** Portofolio lama menyimpan satu entri sebagai field datar. */
+function normalizePortfolio(raw: PortfolioData): PortfolioData {
+  const d = raw as unknown as Record<string, unknown>;
+  const f = (k: string): string => str(d[k]);
+  if (!Array.isArray(d.projects)) d.projects = f("proj_name") ? [{ name: f("proj_name"), url: f("proj_url"), desc: f("proj_desc") }] : [];
+  if (!Array.isArray(d.experiences))
+    d.experiences = f("exp_company") || f("exp_position")
+      ? [{ company: f("exp_company"), position: f("exp_position"), start: f("exp_start"), end: f("exp_end"), current: /sekarang/i.test(f("exp_end")), desc: f("exp_desc") }]
+      : [];
+  if (!Array.isArray(d.education))
+    d.education = f("edu_institution") || f("edu_degree")
+      ? [{ institution: f("edu_institution"), degree: f("edu_degree"), start: f("edu_start"), end: f("edu_end") }]
+      : [];
+  if (!Array.isArray(d.skills)) d.skills = [];
+  return d as unknown as PortfolioData;
+}
 
 let accent = "#3b82f6";
 let layout = 0;
@@ -76,6 +93,9 @@ export function collectPortfolioForm(): PortfolioData {
     full_name: (namePart ?? "").trim(),
     target_role: roleParts.join("|").trim(),
     skills: get("skills").split(/[,\n]/).map((x) => x.trim()).filter(Boolean),
+    projects: projList.collect().map((e) => ({ name: str(e.name), url: str(e.url), desc: str(e.desc) })),
+    experiences: expList.collect().map((e) => ({ company: str(e.company), position: str(e.position), start: str(e.start), end: e.current ? "" : str(e.end), current: !!e.current, desc: str(e.desc) })),
+    education: eduList.collect().map((e) => ({ institution: str(e.institution), degree: str(e.degree), start: str(e.start), end: str(e.end) })),
     accent,
     layout,
     font: get("font") || "modern",
@@ -88,8 +108,11 @@ export function collectPortfolioForm(): PortfolioData {
 }
 
 export function clearPortfolioForm(): void {
+  projList.reset();
+  expList.reset();
+  eduList.reset();
   fields().forEach((el) => {
-    if (el.type === "file") return;
+    if (el.type === "file" || REPEAT_PREFIX.test(el.dataset.pf ?? "")) return;
     if (el.tagName === "SELECT") (el as unknown as HTMLSelectElement).selectedIndex = 0;
     else el.value = "";
   });
@@ -101,14 +124,18 @@ export function clearPortfolioForm(): void {
   updatePortfolioLivePreview();
 }
 
-export function fillPortfolioForm(d: PortfolioData): void {
+export function fillPortfolioForm(raw: PortfolioData): void {
+  const d = normalizePortfolio(raw);
   fields().forEach((el) => {
     const k = el.dataset.pf ?? "";
-    if (el.type === "file") return;
+    if (el.type === "file" || REPEAT_PREFIX.test(k)) return;
     if (k === "headline") el.value = [d.full_name, d.target_role].filter(Boolean).join(" | ");
     else if (k === "skills") el.value = (d.skills ?? []).join(", ");
     else el.value = String((d as unknown as Record<string, unknown>)[k] ?? "");
   });
+  projList.fill(d.projects as unknown as Entry[]);
+  expList.fill(d.experiences as unknown as Entry[]);
+  eduList.fill(d.education as unknown as Entry[]);
   avatarUrl = d.avatar ?? null;
   bannerUrl = d.banner ?? null;
   setImagePreview("avatar", avatarUrl);
@@ -226,8 +253,9 @@ function toUrl(u: string): string {
   return /^https?:\/\//i.test(u) ? u : `https://${u}`;
 }
 
-export function renderPortfolio(d: PortfolioData, el: HTMLElement | null): void {
+export function renderPortfolio(raw: PortfolioData, el: HTMLElement | null): void {
   if (!el) return;
+  const d = normalizePortfolio(raw);
   const e = escapeHtml;
   const t = themeFor(d);
   const a = d.accent;
@@ -272,37 +300,37 @@ export function renderPortfolio(d: PortfolioData, el: HTMLElement | null): void 
   if (links) blocks.push(`<div style="grid-column:span 2">${links}</div>`);
   if (d.about)
     blocks.push(card(`${h("Tentang")}<p style="font-size:13px;line-height:1.6;margin:0;white-space:pre-line">${e(d.about)}</p>`));
-  if (d.proj_name) {
-    const title = d.proj_url
-      ? `<a href="${e(toUrl(d.proj_url))}" target="_blank" rel="noopener noreferrer" style="color:inherit">${e(d.proj_name)} ↗</a>`
-      : e(d.proj_name);
+  d.projects.forEach((x, i) => {
+    const title = x.url
+      ? `<a href="${e(toUrl(x.url))}" target="_blank" rel="noopener noreferrer" style="color:inherit">${e(x.name)} ↗</a>`
+      : e(x.name);
     blocks.push(
       card(
-        `${h("Proyek")}<p style="font-weight:700;margin:0 0 4px">${title}</p>${d.proj_desc ? `<p style="font-size:12.5px;color:${t.muted};margin:0;line-height:1.5">${e(d.proj_desc)}</p>` : ""}`,
+        `${i === 0 ? h("Proyek") : ""}<p style="font-weight:700;margin:0 0 4px">${title}</p>${x.desc ? `<p style="font-size:12.5px;color:${t.muted};margin:0;line-height:1.5">${e(x.desc)}</p>` : ""}`,
       ),
     );
-  }
-  if (d.exp_company || d.exp_position) {
-    const sub = [d.exp_position ? d.exp_company : "", [d.exp_start, d.exp_end].filter(Boolean).join(" - ")]
+  });
+  d.experiences.forEach((x, i) => {
+    const sub = [x.position ? x.company : "", [x.start, x.current ? "Sekarang" : x.end].filter(Boolean).join(" - ")]
       .filter(Boolean)
       .join(" • ");
     blocks.push(
       card(
-        `${h("Pengalaman")}<p style="font-weight:700;margin:0">${e(d.exp_position || d.exp_company)}</p><p style="font-size:12px;color:${t.muted};margin:2px 0 6px">${e(sub)}</p>${d.exp_desc ? `<p style="font-size:12.5px;margin:0;line-height:1.5">${e(d.exp_desc)}</p>` : ""}`,
+        `${i === 0 ? h("Pengalaman") : ""}<p style="font-weight:700;margin:0">${e(x.position || x.company)}</p><p style="font-size:12px;color:${t.muted};margin:2px 0 6px">${e(sub)}</p>${x.desc ? `<p style="font-size:12.5px;margin:0;line-height:1.5">${e(x.desc)}</p>` : ""}`,
       ),
     );
-  }
-  if (d.edu_institution || d.edu_degree) {
-    const sub = [d.edu_institution ? d.edu_degree : "", [d.edu_start, d.edu_end].filter(Boolean).join(" - ")]
+  });
+  d.education.forEach((x, i) => {
+    const sub = [x.institution ? x.degree : "", [x.start, x.end].filter(Boolean).join(" - ")]
       .filter(Boolean)
       .join(" • ");
     blocks.push(
       card(
-        `${h("Pendidikan")}<p style="font-weight:700;margin:0">${e(d.edu_institution || d.edu_degree)}</p><p style="font-size:12px;color:${t.muted};margin:2px 0 0">${e(sub)}</p>`,
+        `${i === 0 ? h("Pendidikan") : ""}<p style="font-weight:700;margin:0">${e(x.institution || x.degree)}</p><p style="font-size:12px;color:${t.muted};margin:2px 0 0">${e(sub)}</p>`,
         2,
       ),
     );
-  }
+  });
   if (d.skills.length) {
     const chipR = d.layout === 3 || d.layout === 4 ? "2px" : "9999px";
     const chips = d.skills
@@ -331,7 +359,7 @@ export function updatePortfolioLivePreview(): void {
   const inner = document.getElementById("portfolio-live-inner");
   if (!box || !inner) return;
   const d = collectPortfolioForm();
-  const empty = !d.full_name && !d.about && !d.proj_name && !d.exp_company && !d.skills.length;
+  const empty = !d.full_name && !d.about && !d.projects.length && !d.experiences.length && !d.skills.length;
   if (!d.full_name) d.full_name = "Nama Anda";
   if (!d.target_role) d.target_role = "Peran profesional";
   if (empty) {
@@ -377,7 +405,7 @@ async function fetchPortfolio(id: number): Promise<PortfolioData | null> {
       showToast(json?.message ?? "Detail portofolio tidak ditemukan.");
       return null;
     }
-    return json.payload as PortfolioData;
+    return normalizePortfolio(json.payload as PortfolioData);
   } catch {
     showToast("Server tidak terjangkau.");
     return null;
@@ -448,6 +476,9 @@ export async function generatePortfolioFromForm(): Promise<void> {
 }
 
 export function bindPortfolioFormEvents(): void {
+  projList.init();
+  expList.init();
+  eduList.init();
   const view = document.getElementById("view-build-portfolio");
   view?.addEventListener("input", updatePortfolioLivePreview);
   view?.addEventListener("change", updatePortfolioLivePreview);

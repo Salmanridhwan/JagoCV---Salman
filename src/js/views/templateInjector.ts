@@ -1,4 +1,5 @@
 import landingHtml from "../../html/landing.html?raw";
+import showcaseHtml from "../../html/showcase.html?raw";
 import loginHtml from "../../html/login.html?raw";
 import registerHtml from "../../html/register.html?raw";
 import profileHtml from "../../html/profile.html?raw";
@@ -26,6 +27,7 @@ export function injectHtmlTemplates() {
   };
 
   inject("view-landing", landingHtml);
+  inject("view-showcase", showcaseHtml);
   inject("view-login", loginHtml);
   inject("view-register", registerHtml);
   inject("view-profile", profileHtml);
