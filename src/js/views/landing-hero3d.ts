@@ -161,21 +161,8 @@ type ShapeDef = {
   flat?: boolean;
 };
 
-const SHAPES: ShapeDef[] = [
-  { geo: () => new THREE.TorusGeometry(0.7, 0.26, 32, 64), color: 0x60a5fa, hx: -0.42, hy: 0.7, z: 0, size: 1.15 },
-  { geo: () => new THREE.SphereGeometry(0.55, 48, 48), color: 0xfcd34d, hx: 0.3, hy: 0.72, z: 1.5, size: 1.0 },
-  { geo: () => new THREE.IcosahedronGeometry(0.75, 0), color: 0x22d3ee, hx: 0.97, hy: 0.12, z: -2, size: 1.2, flat: true },
-  { geo: () => new THREE.CapsuleGeometry(0.28, 0.9, 12, 24), color: 0x93c5fd, hx: -0.96, hy: -0.5, z: 0.5, size: 1.2 },
-  { geo: () => new THREE.ConeGeometry(0.55, 1.1, 40), color: 0xfbbf24, hx: 0.42, hy: -0.78, z: 0, size: 1.0 },
-  { geo: () => new THREE.OctahedronGeometry(0.7), color: 0x3b82f6, hx: -0.28, hy: -0.82, z: 1.2, size: 1.0, flat: true },
-  { geo: () => new THREE.TorusKnotGeometry(0.42, 0.14, 140, 18), color: 0xe0f2fe, hx: 0.98, hy: -0.72, z: -1, size: 1.2 },
-  { geo: () => new THREE.TorusGeometry(0.5, 0.07, 16, 64), color: 0xfde68a, hx: -0.66, hy: 0.9, z: 2, size: 1.1 },
-  { geo: () => new RoundedBoxGeometry(0.9, 0.9, 0.9, 4, 0.2), color: 0x1d4ed8, hx: 0.72, hy: 0.9, z: -1.5, size: 1.0 },
-  { geo: () => new THREE.DodecahedronGeometry(0.5), color: 0xa5f3fc, hx: -0.97, hy: 0.55, z: -1, size: 0.9, flat: true },
-  { geo: () => new THREE.CylinderGeometry(0.6, 0.6, 0.16, 48), color: 0xf59e0b, hx: 0.1, hy: -0.96, z: -2, size: 0.9 },
-  { geo: () => new THREE.SphereGeometry(0.28, 32, 32), color: 0x2563eb, hx: -0.12, hy: 0.93, z: 2.5, size: 1.0 },
-  { geo: () => new THREE.SphereGeometry(0.2, 32, 32), color: 0xfef3c7, hx: 0.62, hy: -0.3, z: 3, size: 1.0 },
-];
+// Bentuk 3D dihapus: hero hanya menampilkan kertas CV, resume, dan portofolio.
+const SHAPES: ShapeDef[] = [];
 
 type PaperDef = { kind: PaperKind; hx: number; hy: number; z: number; size: number; rot: number };
 
