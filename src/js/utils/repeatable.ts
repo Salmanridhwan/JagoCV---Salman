@@ -23,6 +23,49 @@ export type Entry = Record<string, string | boolean>;
 
 let uid = 0;
 
+/** Perkecil gambar ke ukuran thumbnail (JPEG data URL) agar ringan disimpan. */
+function shrinkImage(file: File, w = 480, h = 300): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onerror = () => reject(new Error("read"));
+    fr.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("img"));
+      img.onload = () => {
+        const c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext("2d");
+        if (!ctx) return reject(new Error("ctx"));
+        const r = Math.max(w / img.width, h / img.height);
+        ctx.drawImage(img, (w - img.width * r) / 2, (h - img.height * r) / 2, img.width * r, img.height * r);
+        resolve(c.toDataURL("image/jpeg", 0.8));
+      };
+      img.src = String(fr.result);
+    };
+    fr.readAsDataURL(file);
+  });
+}
+
+function setThumb(input: HTMLInputElement, url: string): void {
+  const label = input.closest("label");
+  if (!label) return;
+  input.dataset.dataUrl = url;
+  label.classList.add("relative", "overflow-hidden");
+  let img = label.querySelector<HTMLImageElement>("img.pf-img");
+  if (!url) {
+    img?.remove();
+    delete input.dataset.dataUrl;
+    return;
+  }
+  if (!img) {
+    img = document.createElement("img");
+    img.className = "pf-img absolute inset-0 w-full h-full object-cover pointer-events-none";
+    label.appendChild(img);
+  }
+  img.src = url;
+}
+
 export class Repeatable {
   private list!: HTMLElement;
   private template!: HTMLElement;
@@ -89,6 +132,18 @@ export class Repeatable {
     });
     this.list.addEventListener("change", (ev) => {
       const t = ev.target as HTMLInputElement;
+      if (t.type === "file") {
+        const f = t.files?.[0];
+        if (f) {
+          shrinkImage(f)
+            .then((u) => {
+              setThumb(t, u);
+              this.cfg.onChange();
+            })
+            .catch(() => undefined);
+        }
+        return;
+      }
       if (t.type === "checkbox") this.applyCurrent(t.closest<HTMLElement>("[data-rep-block]"));
     });
 
@@ -112,6 +167,10 @@ export class Repeatable {
     block.querySelectorAll<HTMLInputElement>("input, textarea").forEach((el) => {
       if (el.type === "checkbox") el.checked = false;
       else if (el.type !== "file") el.value = "";
+      else {
+        el.value = "";
+        delete el.dataset.dataUrl;
+      }
     });
     block.querySelectorAll("img.pf-img").forEach((i) => i.remove());
   }
@@ -154,7 +213,10 @@ export class Repeatable {
       .map((b) => {
         const e: Entry = {};
         this.inputs(b).forEach((el) => {
-          if (el.type === "file") return;
+          if (el.type === "file") {
+            e[this.key(el)] = el.dataset.dataUrl ?? "";
+            return;
+          }
           e[this.key(el)] = el.type === "checkbox" ? el.checked : (el.value ?? "").trim();
         });
         return e;
@@ -171,6 +233,7 @@ export class Repeatable {
       this.inputs(b).forEach((el) => {
         const v = en[this.key(el)];
         if (el.type === "checkbox") el.checked = !!v;
+        else if (el.type === "file") setThumb(el, typeof v === "string" ? v : "");
         else el.value = typeof v === "string" ? v : "";
       });
       this.applyCurrent(b);

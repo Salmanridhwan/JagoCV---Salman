@@ -30,6 +30,21 @@ $TYPE_MAP = ['cv' => 'ATS CV', 'resume' => 'Visual Resume', 'portfolio' => 'Web 
 $docType = $TYPE_MAP[(string) ($_GET['type'] ?? 'cv')] ?? 'ATS CV';
 $userId = (int) $user['id'];
 
+/** Tautan kustom portofolio harus unik antar akun. */
+function slug_taken_by_other(int $userId, string $slug, int $exceptDocId = 0): bool
+{
+    if ($slug === '') {
+        return false;
+    }
+    $q = db()->prepare(
+        'SELECT 1 FROM documents d JOIN document_details dd ON dd.document_id = d.id
+         WHERE d.type = "Web Portfolio" AND d.user_id <> ? AND d.id <> ?
+           AND JSON_UNQUOTE(JSON_EXTRACT(dd.payload, "$.slug")) = ? LIMIT 1'
+    );
+    $q->execute([$userId, $exceptDocId, $slug]);
+    return (bool) $q->fetch();
+}
+
 // ══ DRAFT CV PER AKUN (?draft=1) ═══════════════════════════════════
 if (isset($_GET['draft'])) {
     if ($method === 'GET') {
@@ -75,6 +90,11 @@ if (isset($_GET['draft'])) {
 }
 
 // ══ DOKUMEN CV (GET daftar / POST simpan) ═══════════════════════════
+
+if ($method === 'GET' && isset($_GET['slugcheck'])) {
+    $sc = strtolower(preg_replace('/[^a-zA-Z0-9_-]/', '', (string) $_GET['slugcheck']) ?? '');
+    json_response(true, ['taken' => slug_taken_by_other($userId, $sc)]);
+}
 
 if ($method === 'GET' && isset($_GET['id'])) {
     // Detail satu CV milik user (beserta payload form) — untuk buka/edit/unduh.
@@ -134,6 +154,9 @@ if (isset($_GET['update'])) {
     if (field_str($upBody, 'full_name') === '') {
         json_fail('Nama lengkap wajib diisi.');
     }
+    if ($docType === 'Web Portfolio' && slug_taken_by_other($userId, strtolower(field_str($upBody, 'slug')), $upId)) {
+        json_fail('Tautan kustom sudah dipakai akun lain. Ganti dengan yang lain.', 409);
+    }
     db()->prepare(
         'INSERT INTO document_details (document_id, payload) VALUES (?, ?)
          ON DUPLICATE KEY UPDATE payload = VALUES(payload)'
@@ -153,6 +176,10 @@ if ($fullName === '') {
 }
 if ($email !== '' && !valid_email($email)) {
     json_fail('Format email pada data CV tidak valid.');
+}
+
+if ($docType === 'Web Portfolio' && slug_taken_by_other($userId, strtolower(field_str($body, 'slug')))) {
+    json_fail('Tautan kustom sudah dipakai akun lain. Ganti dengan yang lain.', 409);
 }
 
 // Buat doc_code unik, cth: DOC-8012 (retry bila tabrakan).

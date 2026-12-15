@@ -282,7 +282,7 @@ function initDashboardUi(): void {
   });
   document.getElementById("chooser-close")?.addEventListener("click", () => setChooser(false));
   document.getElementById("btn-build-portfolio")?.addEventListener("click", () => setChooser(false));
-  document.getElementById("btn-custom-wa")?.addEventListener("click", () => {
+  document.getElementById("btn-dash-custom")?.addEventListener("click", () => {
     setChooser(false);
     openShowcase();
   });

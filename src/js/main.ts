@@ -1,3 +1,4 @@
+import { initPublicPortfolio } from "./utils/portfolio";
 import { bindDocAiAssistants } from "./utils/doc-ai";
 import { bindCvAiTools } from "./utils/cv-ai";
 import { bindShowcaseEvents } from "./views/showcase";
@@ -48,6 +49,9 @@ import { restoreLastView } from "./utils/navigation";
 import { injectHtmlTemplates } from "./views/templateInjector";
 
 document.addEventListener("DOMContentLoaded", () => {
+  // Halaman publik portofolio (/?p=slug): tampilkan saja, tanpa boot aplikasi.
+  if (initPublicPortfolio()) return;
+
   // 1. Inject HTML Templates first so the DOM is ready for bindings
   injectHtmlTemplates();
 

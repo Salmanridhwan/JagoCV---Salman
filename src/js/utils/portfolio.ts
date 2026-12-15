@@ -10,7 +10,7 @@ import { hideAllViews, showView } from "../views/router";
 import { escapeHtml, apiBase } from "./cvData";
 import { Repeatable, type Entry } from "./repeatable";
 
-export interface PfProj { name: string; url: string; desc: string }
+export interface PfProj { name: string; url: string; desc: string; img?: string }
 export interface PfExp { company: string; position: string; start: string; end: string; current: boolean; desc: string }
 export interface PfEdu { institution: string; degree: string; start: string; end: string }
 
@@ -97,7 +97,7 @@ export function collectPortfolioForm(): PortfolioData {
     target_role: roleParts.join("|").trim(),
     skills: get("skills").split(/[,\n]/).map((x) => x.trim()).filter(Boolean),
     links: linkList.collect().map((e) => ({ title: str(e.title), url: str(e.url) })),
-    projects: projList.collect().map((e) => ({ name: str(e.name), url: str(e.url), desc: str(e.desc) })),
+    projects: projList.collect().map((e) => ({ name: str(e.name), url: str(e.url), desc: str(e.desc), img: str(e.img) })),
     experiences: expList.collect().map((e) => ({ company: str(e.company), position: str(e.position), start: str(e.start), end: e.current ? "" : str(e.end), current: !!e.current, desc: str(e.desc) })),
     education: eduList.collect().map((e) => ({ institution: str(e.institution), degree: str(e.degree), start: str(e.start), end: str(e.end) })),
     accent,
@@ -259,8 +259,11 @@ function toUrl(u: string): string {
   return /^https?:\/\//i.test(u) ? u : `https://${u}`;
 }
 
-export function renderPortfolio(raw: PortfolioData, el: HTMLElement | null): void {
+export type PortfolioMode = "mobile" | "desktop";
+
+export function renderPortfolio(raw: PortfolioData, el: HTMLElement | null, mode: PortfolioMode = "mobile"): void {
   if (!el) return;
+  const wide = mode === "desktop";
   const d = normalizePortfolio(raw);
   const e = escapeHtml;
   const t = themeFor(d);
@@ -268,8 +271,8 @@ export function renderPortfolio(raw: PortfolioData, el: HTMLElement | null): voi
   const bento = d.layout === 0;
   const sq = d.layout === 4 ? "4px" : "9999px";
 
-  const card = (inner: string, span = 2): string =>
-    `<div style="grid-column:span ${span};background:${t.card};border:1px solid ${t.border};border-radius:${t.radius === "9999px" ? "20px" : t.radius};padding:16px;${d.layout === 5 ? "backdrop-filter:blur(12px);" : ""}${d.layout === 4 ? "border-width:0 0 1px 0;padding:14px 0;" : ""}">${inner}</div>`;
+  const card = (inner: string, half = false): string =>
+    `<div style="grid-column:span ${wide ? (half ? 3 : 6) : 2};background:${t.card};border:1px solid ${t.border};border-radius:${t.radius === "9999px" ? "20px" : t.radius};padding:16px;${d.layout === 5 ? "backdrop-filter:blur(12px);" : ""}${d.layout === 4 ? "border-width:0 0 1px 0;padding:14px 0;" : ""}">${inner}</div>`;
   const h = (label: string): string =>
     `<div style="font-family:${t.head};font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:${d.layout === 5 ? "#fff" : a};margin-bottom:8px">${t.prefix ?? ""}${label}</div>`;
 
@@ -281,7 +284,17 @@ export function renderPortfolio(raw: PortfolioData, el: HTMLElement | null): voi
     ? `<div style="height:110px;margin:-36px -20px 0;background:url(${d.banner}) center/cover"></div>`
     : "";
 
-  const header = `<div style="text-align:${d.layout === 4 ? "left" : "center"};margin-bottom:20px">
+  const header = wide
+    ? `${d.banner ? `<div style="height:200px;border-radius:16px;margin-bottom:28px;background:url(${d.banner}) center/cover"></div>` : ""}<div style="display:flex;align-items:center;gap:28px;margin-bottom:28px">
+    <div style="flex-shrink:0">${avatar}</div>
+    <div style="min-width:0">
+      <h1 style="font-family:${t.head};font-size:40px;font-weight:800;margin:0 0 4px;line-height:1.1">${e(d.full_name || "Nama Anda")} ${e(d.emoji)}</h1>
+      ${d.target_role ? `<p style="color:${d.layout === 5 ? "#fff" : a};font-weight:600;font-size:17px;margin:0">${e(d.target_role)}</p>` : ""}
+      ${d.location ? `<p style="color:${t.muted};font-size:14px;margin:6px 0 0">📍 ${e(d.location)}</p>` : ""}
+      ${d.bio ? `<p style="color:${t.muted};font-size:16px;margin:12px 0 0;line-height:1.6;max-width:640px">${e(d.bio)}</p>` : ""}
+    </div>
+  </div>`
+    : `<div style="text-align:${d.layout === 4 ? "left" : "center"};margin-bottom:20px">
     ${banner}
     <div style="display:flex;justify-content:${d.layout === 4 ? "flex-start" : "center"};${d.banner ? "margin-top:-46px;position:relative;" : ""}">${avatar}</div>
     <h1 style="font-family:${t.head};font-size:${d.layout === 4 ? "30px" : "22px"};font-weight:800;margin:12px 0 2px;line-height:1.15">${e(d.full_name || "Nama Anda")} ${e(d.emoji)}</h1>
@@ -300,7 +313,16 @@ export function renderPortfolio(raw: PortfolioData, el: HTMLElement | null): voi
     .join("");
 
   const blocks: string[] = [];
-  if (links) blocks.push(`<div style="grid-column:span 2">${links}</div>`);
+  /** Judul bagian: di desktop jadi baris sendiri, di ponsel menempel di kartu pertama. */
+  const sect = (label: string, i: number): string => {
+    if (i !== 0) return "";
+    if (wide) {
+      blocks.push(`<div style="grid-column:span 6;margin-top:10px">${h(label)}</div>`);
+      return "";
+    }
+    return h(label);
+  };
+  if (links) blocks.push(wide ? `<div style="grid-column:span 6;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 12px">${links}</div>` : `<div style="grid-column:span 2">${links}</div>`);
   if (d.about)
     blocks.push(card(`${h("Tentang")}<p style="font-size:13px;line-height:1.6;margin:0;white-space:pre-line">${e(d.about)}</p>`));
   d.projects.forEach((x, i) => {
@@ -309,7 +331,8 @@ export function renderPortfolio(raw: PortfolioData, el: HTMLElement | null): voi
       : e(x.name);
     blocks.push(
       card(
-        `${i === 0 ? h("Proyek") : ""}<p style="font-weight:700;margin:0 0 4px">${title}</p>${x.desc ? `<p style="font-size:12.5px;color:${t.muted};margin:0;line-height:1.5">${e(x.desc)}</p>` : ""}`,
+        `${sect("Proyek", i)}${x.img ? `<img src="${e(x.img)}" alt="" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px;margin:0 0 10px;display:block"/>` : ""}<p style="font-weight:700;margin:0 0 4px">${title}</p>${x.desc ? `<p style="font-size:12.5px;color:${t.muted};margin:0;line-height:1.5">${e(x.desc)}</p>` : ""}`,
+        d.projects.length > 1,
       ),
     );
   });
@@ -319,7 +342,8 @@ export function renderPortfolio(raw: PortfolioData, el: HTMLElement | null): voi
       .join(" • ");
     blocks.push(
       card(
-        `${i === 0 ? h("Pengalaman") : ""}<p style="font-weight:700;margin:0">${e(x.position || x.company)}</p><p style="font-size:12px;color:${t.muted};margin:2px 0 6px">${e(sub)}</p>${x.desc ? `<p style="font-size:12.5px;margin:0;line-height:1.5">${e(x.desc)}</p>` : ""}`,
+        `${sect("Pengalaman", i)}<p style="font-weight:700;margin:0">${e(x.position || x.company)}</p><p style="font-size:12px;color:${t.muted};margin:2px 0 6px">${e(sub)}</p>${x.desc ? `<p style="font-size:12.5px;margin:0;line-height:1.5">${e(x.desc)}</p>` : ""}`,
+        d.experiences.length > 1,
       ),
     );
   });
@@ -329,8 +353,8 @@ export function renderPortfolio(raw: PortfolioData, el: HTMLElement | null): voi
       .join(" • ");
     blocks.push(
       card(
-        `${i === 0 ? h("Pendidikan") : ""}<p style="font-weight:700;margin:0">${e(x.institution || x.degree)}</p><p style="font-size:12px;color:${t.muted};margin:2px 0 0">${e(sub)}</p>`,
-        2,
+        `${sect("Pendidikan", i)}<p style="font-weight:700;margin:0">${e(x.institution || x.degree)}</p><p style="font-size:12px;color:${t.muted};margin:2px 0 0">${e(sub)}</p>`,
+        d.education.length > 1,
       ),
     );
   });
@@ -345,14 +369,15 @@ export function renderPortfolio(raw: PortfolioData, el: HTMLElement | null): voi
     blocks.push(card(`${h("Keahlian")}<div style="display:flex;flex-wrap:wrap;gap:6px">${chips}</div>`));
   }
 
-  el.className =
-    "max-w-[400px] mx-auto min-h-[80vh] relative shadow-2xl rounded-[3rem] border-[8px] border-slate-200 dark:border-slate-800 overflow-hidden";
+  el.className = wide
+    ? "w-full max-w-[1180px] mx-auto min-h-[80vh] relative shadow-2xl rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden"
+    : "max-w-[400px] mx-auto min-h-[80vh] relative shadow-2xl rounded-[3rem] border-[8px] border-slate-200 dark:border-slate-800 overflow-hidden";
   el.style.cssText = "";
   const gap = bento ? "12px" : "14px";
-  el.innerHTML = `<div style="background:${t.bg};color:${t.text};font-family:${t.font};min-height:80vh;padding:36px 20px 28px;font-size:14px">
-    ${header}
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:${gap}">${blocks.join("")}</div>
-    <p style="text-align:center;font-size:10px;color:${t.muted};margin-top:24px">Dibuat dengan jagoCV${d.slug ? ` • ${e(d.slug)}` : ""}</p>
+  el.innerHTML = `<div style="background:${t.bg};color:${t.text};font-family:${t.font};min-height:80vh;padding:${wide ? "64px 56px 40px" : "36px 20px 28px"};font-size:14px">
+    ${wide ? `<div style="max-width:1040px;margin:0 auto">` : ""}${header}
+    <div style="display:grid;grid-template-columns:${wide ? "repeat(6,1fr)" : "1fr 1fr"};gap:${gap}">${blocks.join("")}</div>
+    <p style="text-align:center;font-size:10px;color:${t.muted};margin-top:24px">Dibuat dengan jagoCV${d.slug ? ` • ${e(d.slug)}` : ""}</p>${wide ? "</div>" : ""}
   </div>`;
 }
 
@@ -377,6 +402,7 @@ export function updatePortfolioLivePreview(): void {
   inner.style.cssText = `position:absolute;top:0;left:0;width:380px;transform-origin:top left;transform:scale(${scale})`;
   const first = inner.firstElementChild as HTMLElement | null;
   if (first) first.style.minHeight = `${box.clientHeight / scale}px`;
+  inner.querySelectorAll<HTMLElement>("a").forEach((l) => (l.style.pointerEvents = "none"));
 }
 
 // ── Simpan / daftar via backend ──────────────────────────────────────
@@ -390,9 +416,117 @@ let currentPortfolio: PortfolioData | null = null;
 let currentPortfolioDocId: number | null = null;
 export const getCurrentPortfolio = (): PortfolioData | null => currentPortfolio;
 export const getCurrentPortfolioDocId = (): number | null => currentPortfolioDocId;
+let resultMode: PortfolioMode = "mobile";
+
+/** Tautan publik portofolio: dibuka siapa saja tanpa login. */
+export function publicPortfolioUrl(slug: string): string {
+  return `${location.origin}/?p=${encodeURIComponent(slug)}`;
+}
+
+function paintResult(): void {
+  const d = currentPortfolio;
+  renderPortfolio(d ?? ({} as PortfolioData), document.getElementById("portfolio-document-container"), resultMode);
+  const on = "p-2 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-900 dark:text-white shadow transition-colors";
+  const off = "p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 hover:bg-slate-100 dark:hover:bg-white/5 dark:hover:text-white transition-colors";
+  const m = document.getElementById("btn-view-mobile");
+  const dk = document.getElementById("btn-view-desktop");
+  if (m) m.className = resultMode === "mobile" ? on : off;
+  if (dk) dk.className = resultMode === "desktop" ? on : off;
+  const link = document.getElementById("portfolio-link-text");
+  if (link) link.textContent = d?.slug ? publicPortfolioUrl(d.slug).replace(/^https?:\/\//, "") : "Isi tautan kustom dulu";
+}
+
 export function showPortfolioResult(d: PortfolioData): void {
   currentPortfolio = d;
-  renderPortfolio(d, document.getElementById("portfolio-document-container"));
+  paintResult();
+}
+
+async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.cssText = "position:fixed;opacity:0";
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch {
+      ok = false;
+    }
+    ta.remove();
+    return ok;
+  }
+}
+
+function bindResultActions(): void {
+  document.getElementById("btn-view-mobile")?.addEventListener("click", () => {
+    resultMode = "mobile";
+    paintResult();
+  });
+  document.getElementById("btn-view-desktop")?.addEventListener("click", () => {
+    resultMode = "desktop";
+    paintResult();
+  });
+  document.getElementById("btn-copy-portfolio-link")?.addEventListener("click", async () => {
+    const slug = currentPortfolio?.slug;
+    if (!slug) return showToast("Portofolio ini belum punya tautan kustom.");
+    const url = publicPortfolioUrl(slug);
+    showToast((await copyText(url)) ? "Tautan portofolio disalin ✅" : `Salin manual: ${url}`);
+  });
+  document.getElementById("btn-open-portfolio-site")?.addEventListener("click", () => {
+    const slug = currentPortfolio?.slug;
+    if (!slug) return showToast("Portofolio ini belum punya tautan kustom.");
+    window.open(publicPortfolioUrl(slug), "_blank", "noopener");
+  });
+}
+
+// ── Halaman publik: /?p=<slug> ───────────────────────────────────────
+
+/** Bila URL berisi ?p=slug, tampilkan portofolio itu saja (tanpa login) dan hentikan boot aplikasi. */
+export function initPublicPortfolio(): boolean {
+  const slug = new URLSearchParams(location.search).get("p");
+  if (!slug) return false;
+  document.body.innerHTML = '<div id="public-pf" class="min-h-screen bg-slate-950"></div>';
+  const host = document.getElementById("public-pf") as HTMLElement;
+  host.innerHTML = '<p style="color:#94a3b8;text-align:center;padding:48px;font-family:system-ui">Memuat portofolio…</p>';
+  void (async () => {
+    let d: PortfolioData | null = null;
+    try {
+      const res = await fetch(`${apiBase()}/portfolio_public.php?slug=${encodeURIComponent(slug)}`);
+      const json = await res.json().catch(() => null);
+      if (json?.ok && json.payload) d = normalizePortfolio(json.payload as PortfolioData);
+    } catch {
+      /* jatuh ke pesan galat */
+    }
+    if (!d) {
+      host.innerHTML = '<div style="color:#e2e8f0;text-align:center;padding:96px 24px;font-family:system-ui"><h1 style="font-size:28px;font-weight:800;margin:0 0 8px">Portofolio tidak ditemukan</h1><p style="color:#94a3b8;margin:0">Tautan ini belum dipakai atau sudah dihapus.</p></div>';
+      return;
+    }
+    document.title = `${d.full_name || "Portofolio"}${d.target_role ? ` — ${d.target_role}` : ""}`;
+    const draw = (): void => {
+      const wide = window.innerWidth >= 768;
+      renderPortfolio(d as PortfolioData, host, wide ? "desktop" : "mobile");
+      host.className = wide
+        ? "w-full min-h-screen"
+        : "w-full min-h-screen";
+      host.style.cssText = "";
+      host.querySelector<HTMLElement>(":scope > div")?.style.setProperty("min-height", "100vh");
+    };
+    draw();
+    let last = window.innerWidth >= 768;
+    window.addEventListener("resize", () => {
+      const now = window.innerWidth >= 768;
+      if (now !== last) {
+        last = now;
+        draw();
+      }
+    });
+  })();
+  return true;
 }
 
 async function post(d: PortfolioData): Promise<{ ok: boolean; code?: string; message?: string }> {
@@ -475,6 +609,18 @@ export async function generatePortfolioFromForm(): Promise<void> {
     field("slug")?.focus();
     return;
   }
+  try {
+    const res = await fetch(`${apiBase()}/cv.php?slugcheck=${encodeURIComponent(d.slug)}`, { headers: headers() });
+    const json = await res.json().catch(() => null);
+    if (json?.taken) {
+      showToast(`Tautan "${d.slug}" sudah dipakai akun lain. Ganti dengan yang lain (Step 1).`);
+      (window as any).goToPortfolioStep?.(1);
+      field("slug")?.focus();
+      return;
+    }
+  } catch {
+    /* lanjut; server akan memvalidasi lagi saat menyimpan */
+  }
   const allowed = await spendPointForGenerate();
   if (!allowed) return;
 
@@ -484,7 +630,6 @@ export async function generatePortfolioFromForm(): Promise<void> {
   showResult();
   if (r.ok) {
     window.dispatchEvent(new Event("jagocv:docs-changed"));
-    clearPortfolioForm();
     showToast(`Portofolio tersimpan sebagai ${r.code ?? "dokumen baru"} di akun Anda ✅`);
   } else {
     showToast(r.message ?? "Portofolio ditampilkan, tetapi gagal disimpan ke server.");
@@ -492,6 +637,14 @@ export async function generatePortfolioFromForm(): Promise<void> {
 }
 
 export function bindPortfolioFormEvents(): void {
+  bindResultActions();
+  // "Buat Portofolio" dari dashboard selalu mulai dari form kosong di langkah 1.
+  document.getElementById("btn-build-portfolio")?.addEventListener("click", () => {
+    clearPortfolioForm();
+    currentPortfolio = null;
+    currentPortfolioDocId = null;
+    (window as any).goToPortfolioStep?.(1);
+  });
   linkList.init();
   projList.init();
   expList.init();
@@ -515,7 +668,7 @@ export function bindPortfolioFormEvents(): void {
     const f = (ev.target as HTMLInputElement).files?.[0];
     if (!f) return;
     try {
-      bannerUrl = await shrink(f, 800, 240);
+      bannerUrl = await shrink(f, 1200, 360);
       setImagePreview("banner", bannerUrl);
       updatePortfolioLivePreview();
     } catch {

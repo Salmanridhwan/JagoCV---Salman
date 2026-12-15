@@ -4,11 +4,9 @@ export function bindModalEvents(): void {
   // Layout Selection Preview Modal
   const layoutLabels = document.querySelectorAll("label.cursor-pointer");
   layoutLabels.forEach((label) => {
-    // Only target those inside layout sections
-    if (
-      label.closest("#view-create-cv") ||
-      label.closest("#view-design-resume")
-    ) {
+    // Hanya kartu layout CV. Resume Visual tidak memakai pop up: pilihan
+    // langsung tampil di pratinjau live.
+    if (label.closest("#view-create-cv")) {
       // Check if it's actually a layout card by seeing if it has our typical layout preview mini-box
       if (
         label.querySelector(".h-14") ||

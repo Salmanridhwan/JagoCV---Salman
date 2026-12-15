@@ -1022,3 +1022,14 @@ html.lenis, html.lenis body { height: auto; }
 @media (prefers-reduced-motion:reduce){.dash-rise,.dash-float{animation:none;opacity:1;transform:none}.dash-card,.dash-menu,.dash-item{transition:none}}
 
 .dash-none{display:none !important}
+
+
+/* Halaman galeri contoh portofolio: masuk halus */
+@keyframes showcase-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.showcase-in > main { animation: showcase-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .showcase-in > main { animation: none; }
+}

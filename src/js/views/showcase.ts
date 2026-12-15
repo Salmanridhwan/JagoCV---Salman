@@ -89,6 +89,40 @@ function closeShowcase(): void {
   document.getElementById(VIEW_ID)?.classList.add("hidden");
 }
 
+/** Buka galeri dengan animasi: lingkaran biru melebar dari tombol, lalu memudar. */
+export function openShowcaseAnimated(origin?: HTMLElement | null): void {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce || !origin || typeof Element.prototype.animate !== "function") {
+    openShowcase();
+    return;
+  }
+  const r = origin.getBoundingClientRect();
+  const x = r.left + r.width / 2;
+  const y = r.top + r.height / 2;
+  const ov = document.createElement("div");
+  ov.style.cssText =
+    "position:fixed;inset:0;z-index:200;pointer-events:all;background:radial-gradient(circle at " + x + "px " + y + "px,#38bdf8,#2563eb 55%,#1e3a8a);";
+  document.body.appendChild(ov);
+  const run = (kf: Keyframe[], opt: KeyframeAnimationOptions): Promise<void> =>
+    new Promise((resolve) => {
+      const a = ov.animate(kf, { ...opt, fill: "forwards" });
+      const t = window.setTimeout(resolve, (opt.duration as number) + 150);
+      a.onfinish = () => {
+        window.clearTimeout(t);
+        resolve();
+      };
+    });
+  void (async () => {
+    await run(
+      [{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${Math.hypot(window.innerWidth, window.innerHeight)}px at ${x}px ${y}px)` }],
+      { duration: 550, easing: "cubic-bezier(0.65, 0, 0.35, 1)" },
+    );
+    openShowcase();
+    await run([{ opacity: 1 }, { opacity: 0 }], { duration: 450, easing: "ease-out" });
+    ov.remove();
+  })();
+}
+
 export function openShowcase(): void {
   HIDE_ON_OPEN.forEach((id) => {
     const el = document.getElementById(id);
@@ -97,7 +131,13 @@ export function openShowcase(): void {
   });
   const loginBtn = document.getElementById("showcase-login");
   if (loginBtn) loginBtn.style.display = getToken() ? "none" : "";
-  document.getElementById(VIEW_ID)?.classList.remove("hidden");
+  const view = document.getElementById(VIEW_ID);
+  view?.classList.remove("hidden");
+  if (view) {
+    view.classList.remove("showcase-in");
+    void view.offsetWidth; // ulangi animasi masuk
+    view.classList.add("showcase-in");
+  }
   window.scrollTo(0, 0);
 }
 
@@ -115,7 +155,10 @@ function backFromShowcase(): void {
 
 export function bindShowcaseEvents(): void {
   render();
-  document.getElementById("btn-portfolio-showcase")?.addEventListener("click", openShowcase);
+  const landingBtn = document.getElementById("btn-portfolio-showcase");
+  landingBtn?.addEventListener("click", () => openShowcaseAnimated(landingBtn));
+  const landingCustom = document.getElementById("btn-landing-custom");
+  landingCustom?.addEventListener("click", () => openShowcaseAnimated(landingCustom));
   document.getElementById("showcase-own")?.addEventListener("click", () => {
     if (!getToken()) {
       closeShowcase();
