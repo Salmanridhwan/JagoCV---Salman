@@ -1,3 +1,4 @@
+import { bindDocAiAssistants } from "./utils/doc-ai";
 import { bindCvAiTools } from "./utils/cv-ai";
 import { bindShowcaseEvents } from "./views/showcase";
 import { initTheme, bindThemeToggles } from "./utils/theme";
@@ -78,6 +79,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initLandingSections();
   bindShowcaseEvents();
   bindCvAiTools();
+  bindDocAiAssistants();
   bindModalEvents();
   // Halaman Edit Profil (form + simpan + sinkron ke profil/topbar)
   bindEditProfileEvents();

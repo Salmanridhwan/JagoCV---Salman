@@ -69,6 +69,30 @@ switch ($task) {
             . 'Jawab sebagai JSON: {"issues": [{"text": "kata/frasa salah", "suggestion": "perbaikan", "where": "bagian CV"}]}. '
             . "Jika tidak ada, kembalikan daftar kosong.\n\nCV:\n{$cv}";
         break;
+    case 'edit_doc':
+        $kind = (string) ($body['kind'] ?? '');
+        if ($instruction === '') {
+            json_fail('Tulis instruksi untuk AI terlebih dahulu.');
+        }
+        if ($kind === 'resume') {
+            $rules = "Ini data RESUME VISUAL. Kunci teks: full_name, target_role, summary, location, website, linkedin, email, phone; "
+                . "array experiences, education, projects, skills (boleh dipertajam tapi jumlah item JANGAN diubah); "
+                . "theme = angka 0-5: 0 Prisma Modern (indigo), 1 Dua Kolom Klasik (abu gelap), 2 Mode Gelap Kreatif (ungu gelap), "
+                . "3 Grid Portofolio (hijau/emerald), 4 Banner Korporat (biru), 5 Timeline Akademik (teal).";
+        } elseif ($kind === 'portfolio') {
+            $rules = "Ini data PORTOFOLIO WEB. Kunci teks: full_name, target_role, bio, about, location, emoji, array links/projects/experiences/education/skills "
+                . "(jumlah item JANGAN diubah); layout = angka 0-5: 0 Bento Gelap, 1 Linktree Neon, 2 Standar Klasik, 3 Dev Terminal, 4 Editorial Serif, 5 Aura Kaca; "
+                . "accent = salah satu dari #10b981 (hijau), #3b82f6 (biru), #6366f1 (indigo), #64748b (abu), #f43f5e (merah muda), #f59e0b (kuning); "
+                . "font = modern | elegant | tech | playful. Jangan ubah slug.";
+        } else {
+            json_fail('Jenis dokumen tidak dikenal.');
+        }
+        $prompt = "Kamu asisten pengedit dokumen. {$rules} "
+            . "Terapkan permintaan pengguna ke data. JANGAN menambah fakta/angka/pengalaman yang tidak ada. "
+            . "Jika permintaan tidak bisa dilakukan dengan kunci di atas (mis. menambah blok atau bagian baru), JANGAN ubah data dan jelaskan di reply dengan bahasa awam (jangan menyebut istilah teknis seperti kunci atau struktur data; katakan fitur itu belum tersedia). "
+            . 'Jawab JSON: {"reply": "1-2 kalimat Bahasa Indonesia tentang apa yang diubah", "data": <objek data lengkap dengan struktur SAMA seperti input>}. '
+            . "Permintaan pengguna: {$instruction}\n\nData:\n{$cv}";
+        break;
     default:
         json_fail('Tugas AI tidak dikenal.');
 }

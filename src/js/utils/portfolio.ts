@@ -385,6 +385,16 @@ function headers(): Record<string, string> {
   return { "Content-Type": "application/json", Authorization: `Bearer ${getToken() ?? ""}` };
 }
 
+/** Portofolio yang tampil di halaman hasil + id dokumennya di server (untuk asisten AI). */
+let currentPortfolio: PortfolioData | null = null;
+let currentPortfolioDocId: number | null = null;
+export const getCurrentPortfolio = (): PortfolioData | null => currentPortfolio;
+export const getCurrentPortfolioDocId = (): number | null => currentPortfolioDocId;
+export function showPortfolioResult(d: PortfolioData): void {
+  currentPortfolio = d;
+  renderPortfolio(d, document.getElementById("portfolio-document-container"));
+}
+
 async function post(d: PortfolioData): Promise<{ ok: boolean; code?: string; message?: string }> {
   if (!getToken()) return { ok: false, message: "Sesi berakhir. Silakan login ulang." };
   try {
@@ -394,6 +404,7 @@ async function post(d: PortfolioData): Promise<{ ok: boolean; code?: string; mes
       body: JSON.stringify(d),
     });
     const json = await res.json().catch(() => null);
+    if (json?.ok) currentPortfolioDocId = json.document?.id ?? null;
     return { ok: !!json?.ok, code: json?.document?.doc_code, message: json?.message };
   } catch {
     return { ok: false, message: "Server tidak terjangkau." };
@@ -432,7 +443,8 @@ function showResult(): void {
 export async function openPortfolioDocument(id: number): Promise<void> {
   const d = await fetchPortfolio(id);
   if (!d) return;
-  renderPortfolio(d, document.getElementById("portfolio-document-container"));
+  currentPortfolioDocId = id;
+  showPortfolioResult(d);
   showResult();
 }
 
@@ -466,8 +478,9 @@ export async function generatePortfolioFromForm(): Promise<void> {
   const allowed = await spendPointForGenerate();
   if (!allowed) return;
 
+  currentPortfolioDocId = null;
   const r = await post(d);
-  renderPortfolio(d, document.getElementById("portfolio-document-container"));
+  showPortfolioResult(d);
   showResult();
   if (r.ok) {
     window.dispatchEvent(new Event("jagocv:docs-changed"));

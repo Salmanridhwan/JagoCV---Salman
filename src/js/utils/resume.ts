@@ -306,6 +306,16 @@ function headers(): Record<string, string> {
   return { "Content-Type": "application/json", Authorization: `Bearer ${getToken() ?? ""}` };
 }
 
+/** Resume yang tampil di halaman hasil + id dokumennya di server (untuk asisten AI). */
+let currentResume: ResumeData | null = null;
+let currentResumeDocId: number | null = null;
+export const getCurrentResume = (): ResumeData | null => currentResume;
+export const getCurrentResumeDocId = (): number | null => currentResumeDocId;
+export function showResumeResult(d: ResumeData): void {
+  currentResume = d;
+  renderResume(d, document.getElementById("resume-document-container"));
+}
+
 export async function saveResumeToServer(d: ResumeData): Promise<boolean> {
   if (!getToken()) {
     showToast("Sesi berakhir. Silakan login ulang untuk menyimpan resume.");
@@ -322,6 +332,7 @@ export async function saveResumeToServer(d: ResumeData): Promise<boolean> {
       showToast(json?.message ?? "Gagal menyimpan resume ke server.");
       return false;
     }
+    currentResumeDocId = json.document?.id ?? null;
     window.dispatchEvent(new Event("jagocv:docs-changed"));
     showToast(`Resume tersimpan sebagai ${json.document?.doc_code ?? "dokumen baru"} di akun Anda ✅`);
     return true;
@@ -397,7 +408,8 @@ export function downloadResumePdf(): void {
 export async function openResumeDocument(id: number, download = false): Promise<void> {
   const d = await fetchResume(id);
   if (!d) return;
-  renderResume(d, document.getElementById("resume-document-container"));
+  currentResumeDocId = id;
+  showResumeResult(d);
   showResult();
   if (download) setTimeout(downloadResumePdf, 300);
 }
@@ -432,8 +444,9 @@ export async function generateResumeFromForm(): Promise<void> {
   const allowed = await spendPointForGenerate();
   if (!allowed) return;
 
+  currentResumeDocId = null;
   const saved = await saveResumeToServer(d);
-  renderResume(d, document.getElementById("resume-document-container"));
+  showResumeResult(d);
   showResult();
   if (saved) {
     clearResumeForm();
