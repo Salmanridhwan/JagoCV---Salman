@@ -10,7 +10,7 @@ export interface RepeatableConfig {
   /** id elemen langkah, mis. "resume-step-2" */
   stepId: string;
   /** nama atribut data pada input: "data-rf" | "data-pf" */
-  attr: "data-rf" | "data-pf";
+  attr: "data-rf" | "data-pf" | "name";
   /** awalan kunci field, mis. "exp_" */
   prefix: string;
   /** teks kosong saat semua blok dihapus */
@@ -128,7 +128,7 @@ export class Repeatable {
     const startW = wrap(start);
     const hide = cur.checked;
     endW.classList.toggle("hidden", hide);
-    startW.classList.toggle(this.cfg.attr === "data-rf" ? "md:col-span-2" : "col-span-2", hide);
+    startW.classList.toggle(this.cfg.attr === "data-pf" ? "col-span-2" : "md:col-span-2", hide);
     if (hide) end.value = "";
   }
 

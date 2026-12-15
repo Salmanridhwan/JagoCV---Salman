@@ -1,6 +1,6 @@
 // Dashboard view: populate user data, render recent-doc cards, grid/list toggle
 
-import { openAdminWhatsApp } from "../utils/whatsapp";
+import { openShowcase } from "./showcase";
 import type { UserDashboardData } from "../types";
 import {
   fetchCvDocuments,
@@ -39,14 +39,6 @@ function populateProfileData(data: UserDashboardData): void {
   if (pfRole) pfRole.textContent = data.role;
   if (pfImg) pfImg.src = data.profileImageUrl;
   if (viewsEl) viewsEl.textContent = data.portfolioViews.toString();
-}
-
-// ─── Konfigurasi WhatsApp admin ──────────────────────────────────────────────
-const CUSTOM_WA_TEXT =
-  "Halo Admin JagoCV, saya ingin memesan custom design portofolio web.";
-
-function openCustomWhatsApp(): void {
-  openAdminWhatsApp(CUSTOM_WA_TEXT);
 }
 
 // ─── Render docs ─────────────────────────────────────────────────────────────
@@ -292,7 +284,7 @@ function initDashboardUi(): void {
   document.getElementById("btn-build-portfolio")?.addEventListener("click", () => setChooser(false));
   document.getElementById("btn-custom-wa")?.addEventListener("click", () => {
     setChooser(false);
-    openCustomWhatsApp();
+    openShowcase();
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
@@ -307,7 +299,7 @@ function initDashboardUi(): void {
     if (target === "cv") document.getElementById("btn-create-cv")?.click();
     else if (target === "resume") document.getElementById("btn-design-resume")?.click();
     else if (target === "portfolio") setChooser(true);
-    else if (target === "custom") openCustomWhatsApp();
+    else if (target === "custom") openShowcase();
   };
   const root = document.getElementById("dash-root");
   root?.addEventListener("click", (e) => {

@@ -17,6 +17,11 @@ import { getToken, getStoredUser } from "./auth";
 import { showToast } from "./toast";
 import { spendPointForGenerate } from "./points";
 import { hideAllViews, showView } from "../views/router";
+import { Repeatable } from "./repeatable";
+
+const str = (v: unknown): string => (typeof v === "string" ? v : "");
+export const cvExpList = new Repeatable({ stepId: "cv-step-2", attr: "name", prefix: "exp_", emptyText: "Belum ada pengalaman. Klik \"Tambah Peran\" untuk menambah.", onChange: () => updateCvLivePreview() });
+export const cvEduList = new Repeatable({ stepId: "cv-step-3", attr: "name", prefix: "edu_", emptyText: "Belum ada pendidikan. Klik \"Tambah Pendidikan\" untuk menambah.", onChange: () => updateCvLivePreview() });
 
 const API_BASE =
   (import.meta.env?.VITE_API_BASE_URL as string | undefined) ||
@@ -327,16 +332,9 @@ export function clearCvFormDom(): void {
       el.checked = false;
     });
 
-  // Blok pengalaman & pendidikan dinamis: sisakan 1 blok kosong per step
-  // supaya user kembali ke kondisi awal, bukan deretan blok yang dulu diisi.
-  const stripClones = (stepId: string, blockClass: string): void => {
-    const step = document.getElementById(stepId);
-    if (!step) return;
-    const blocks = Array.from(step.querySelectorAll<HTMLElement>(`.${blockClass}`));
-    blocks.slice(1).forEach((b) => b.remove());
-  };
-  stripClones("cv-step-2", "cv-exp-block");
-  stripClones("cv-step-3", "cv-edu-block");
+  // Blok pengalaman & pendidikan: kembali ke satu blok kosong.
+  cvExpList.reset();
+  cvEduList.reset();
 
   // Reset tema CV ke "standar" di kedua grup radio + sorot kartu pertama.
   const atsStandard = document.querySelector<HTMLInputElement>('input[name="ats-layout"][value="standar"]');
@@ -377,44 +375,21 @@ export function clearCvFormDom(): void {
 
 /** Kumpulkan seluruh data form manual dari DOM, lalu simpan sebagai draft. */
 export function collectCvForm(): CvFormData {
-  const experiences: CvExperience[] = [];
-  document
-    .querySelectorAll<HTMLInputElement>('#view-create-cv input[name="exp_company"]')
-    .forEach((companyEl, i) => {
-      const scope = companyEl.closest(".cv-exp-block") ?? companyEl.closest("#cv-step-2");
-      const pick = (sel: string): HTMLInputElement | HTMLTextAreaElement | null =>
-        scope?.querySelector(sel) ?? null;
-      const endEl = pick('input[name="exp_end"]');
-      const currentEl = pick('input[name="exp_current"]') as HTMLInputElement | null;
-      const descEl = pick('textarea[name="exp_description"]');
-      const exp: CvExperience = {
-        company: companyEl.value.trim(),
-        position: (pick('input[name="exp_position"]') as HTMLInputElement | null)?.value.trim() ?? "",
-        start_date: (pick('input[name="exp_start"]') as HTMLInputElement | null)?.value ?? "",
-        end_date: currentEl?.checked ? "" : (endEl as HTMLInputElement | null)?.value ?? "",
-        current: Boolean(currentEl?.checked),
-        description: (descEl as HTMLTextAreaElement | null)?.value.trim() ?? "",
-      };
-      // Lewati blok yang benar-benar kosong (mis. klon "Tambah Peran" belum diisi).
-      if (exp.company || exp.position || exp.description) experiences.push(exp);
-      void i;
-    });
-
-  const education: CvEducation[] = [];
-  document
-    .querySelectorAll<HTMLInputElement>('#view-create-cv input[name="edu_institution"]')
-    .forEach((instEl) => {
-      const scope = instEl.closest(".cv-edu-block") ?? instEl.closest("#cv-step-3");
-      const pick = (sel: string): HTMLInputElement | null => scope?.querySelector(sel) ?? null;
-      const edu: CvEducation = {
-        institution: instEl.value.trim(),
-        degree: pick('input[name="edu_degree"]')?.value.trim() ?? "",
-        field_of_study: pick('input[name="edu_field"]')?.value.trim() ?? "",
-        start_year: pick('input[name="edu_start"]')?.value.trim() ?? "",
-        end_year: pick('input[name="edu_end"]')?.value.trim() ?? "",
-      };
-      if (edu.institution || edu.degree) education.push(edu);
-    });
+  const experiences: CvExperience[] = cvExpList.collect().map((e) => ({
+    company: str(e.company),
+    position: str(e.position),
+    start_date: str(e.start),
+    end_date: e.current ? "" : str(e.end),
+    current: !!e.current,
+    description: str(e.description),
+  }));
+  const education: CvEducation[] = cvEduList.collect().map((e) => ({
+    institution: str(e.institution),
+    degree: str(e.degree),
+    field_of_study: str(e.field),
+    start_year: str(e.start),
+    end_year: str(e.end),
+  }));
 
   const skills = val("cv-skills")
     .split(",")
@@ -461,42 +436,21 @@ export function restoreCvFormFromDraft(data: CvFormData): void {
   setVal("cv-summary", data.summary);
   setVal("cv-skills", data.skills.join(", "));
 
-  // Blok pengalaman pertama di HTML statis — isi bila ada draft.
   if (data.experiences.length > 0) {
-    const exp = data.experiences[0];
-    const block = document.querySelector<HTMLElement>("#cv-step-2 .cv-exp-block");
-    if (block) {
-      const fill = (sel: string, value: string): void => {
-        const el = block.querySelector(sel) as HTMLInputElement | HTMLTextAreaElement | null;
-        if (el) el.value = value;
-      };
-      fill('input[name="exp_company"]', exp.company);
-      fill('input[name="exp_position"]', exp.position);
-      fill('input[name="exp_start"]', exp.start_date);
-      if (!exp.current) fill('input[name="exp_end"]', exp.end_date);
-      fill('textarea[name="exp_description"]', exp.description);
-      if (exp.current) {
-        const cb = block.querySelector('input[name="exp_current"]') as HTMLInputElement | null;
-        if (cb) cb.checked = true;
-      }
-    }
-  }
-
+    cvExpList.fill(
+      data.experiences.map((x) => ({
+        company: x.company, position: x.position, start: x.start_date,
+        end: x.current ? "" : x.end_date, current: !!x.current, description: x.description,
+      })),
+    );
+  } else cvExpList.reset();
   if (data.education.length > 0) {
-    const edu = data.education[0];
-    const block = document.querySelector<HTMLElement>("#cv-step-3 .cv-edu-block");
-    if (block) {
-      const fill = (sel: string, value: string): void => {
-        const el = block.querySelector(sel) as HTMLInputElement | null;
-        if (el) el.value = value;
-      };
-      fill('input[name="edu_institution"]', edu.institution);
-      fill('input[name="edu_degree"]', edu.degree);
-      fill('input[name="edu_field"]', edu.field_of_study);
-      fill('input[name="edu_start"]', edu.start_year);
-      fill('input[name="edu_end"]', edu.end_year);
-    }
-  }
+    cvEduList.fill(
+      data.education.map((x) => ({
+        institution: x.institution, degree: x.degree, field: x.field_of_study, start: x.start_year, end: x.end_year,
+      })),
+    );
+  } else cvEduList.reset();
 
   if (data.photo_data_url) {
     setPhotoPreview(data.photo_data_url);

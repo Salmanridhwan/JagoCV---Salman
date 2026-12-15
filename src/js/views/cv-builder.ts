@@ -1,6 +1,8 @@
 // CV Builder Logic
 
 import {
+  cvExpList,
+  cvEduList,
   bindCvLivePreview,
   generateCvFromManualForm,
   updateCvLivePreview,
@@ -357,76 +359,9 @@ export function bindCvBuilderEvents(): void {
     });
   }
 
-  // ── Blok dinamis: Tambah Peran (pengalaman kerja) ────────────────
-  const btnAddExp = document.getElementById("btn-add-experience");
-  if (btnAddExp) {
-    btnAddExp.addEventListener("click", () => {
-      const step2 = document.getElementById("cv-step-2");
-      const template = step2?.querySelector<HTMLElement>(".cv-exp-block");
-      if (!step2 || !template) return;
-
-      const clone = template.cloneNode(true) as HTMLElement;
-      // Bersihkan nilai input pada klon baru.
-      clone
-        .querySelectorAll("input, textarea")
-        .forEach((el) => {
-          if ((el as HTMLInputElement).type === "checkbox") {
-            (el as HTMLInputElement).checked = false;
-          } else {
-            (el as HTMLInputElement).value = "";
-          }
-        });
-      // ID checkbox harus unik agar label "Saya masih bekerja di sini" tetap berfungsi.
-      const cb = clone.querySelector('input[name="exp_current"]') as HTMLInputElement | null;
-      if (cb) {
-        cb.id = `current_job_${Date.now()}`;
-        const lbl = clone.querySelector('label[for="current_job_1"]');
-        if (lbl) lbl.setAttribute("for", cb.id);
-      }
-      // Tambah tombol hapus pada blok tambahan.
-      const removeBtn = document.createElement("button");
-      removeBtn.type = "button";
-      removeBtn.className =
-        "mt-3 text-[11px] font-bold text-red-500 hover:text-red-600 transition-colors";
-      removeBtn.textContent = "✕ Hapus blok ini";
-      removeBtn.addEventListener("click", () => {
-        clone.remove();
-        updateCvLivePreview();
-      });
-      clone.appendChild(removeBtn);
-
-      template.parentElement?.insertBefore(clone, template.nextSibling);
-      updateCvLivePreview();
-    });
-  }
-
-  // ── Blok dinamis: Tambah Pendidikan ─────────────────────────────
-  const btnAddEdu = document.getElementById("btn-add-education");
-  if (btnAddEdu) {
-    btnAddEdu.addEventListener("click", () => {
-      const step3 = document.getElementById("cv-step-3");
-      const template = step3?.querySelector<HTMLElement>(".cv-edu-block");
-      if (!step3 || !template) return;
-
-      const clone = template.cloneNode(true) as HTMLElement;
-      clone.querySelectorAll("input").forEach((el) => {
-        (el as HTMLInputElement).value = "";
-      });
-      const removeBtn = document.createElement("button");
-      removeBtn.type = "button";
-      removeBtn.className =
-        "mt-3 text-[11px] font-bold text-red-500 hover:text-red-600 transition-colors";
-      removeBtn.textContent = "✕ Hapus blok ini";
-      removeBtn.addEventListener("click", () => {
-        clone.remove();
-        updateCvLivePreview();
-      });
-      clone.appendChild(removeBtn);
-
-      template.parentElement?.insertBefore(clone, template.nextSibling);
-      updateCvLivePreview();
-    });
-  }
+  // ── Blok dinamis (tambah/hapus pengalaman & pendidikan, "masih bekerja") ──
+  cvExpList.init();
+  cvEduList.init();
 
   // ── Pratinjau live: ikuti setiap perubahan form manual ──────────
   bindCvLivePreview();

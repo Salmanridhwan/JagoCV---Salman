@@ -19,6 +19,18 @@ const ITEMS: ShowcaseItem[] = [
     url: "https://muhammadhafizhraharja.jagoai.dev/",
     thumb: "/showcase/hafizh.jpg",
   },
+  {
+    name: "Robbi Hendriyanto",
+    category: "Akademisi & Startup",
+    url: "https://robbi.site/",
+    thumb: "/showcase/robbi.jpg",
+  },
+  {
+    name: "Afrisya Dwiky Mauliddinka",
+    category: "Portofolio Pribadi",
+    url: "https://afrisyadwiky.jagoai.dev/",
+    thumb: "/showcase/afrisya.jpg",
+  },
 ];
 
 const VIEW_ID = "view-showcase";
@@ -104,6 +116,15 @@ function backFromShowcase(): void {
 export function bindShowcaseEvents(): void {
   render();
   document.getElementById("btn-portfolio-showcase")?.addEventListener("click", openShowcase);
+  document.getElementById("showcase-own")?.addEventListener("click", () => {
+    if (!getToken()) {
+      closeShowcase();
+      launchLoginApp();
+      return;
+    }
+    openAdminWhatsApp("Halo Admin JagoCV, saya ingin memesan custom design portofolio web dengan konsep sendiri.");
+    toast("Membuka WhatsApp admin…");
+  });
   document.getElementById("showcase-back")?.addEventListener("click", backFromShowcase);
   document.getElementById("showcase-logo")?.addEventListener("click", (e) => {
     e.preventDefault();
