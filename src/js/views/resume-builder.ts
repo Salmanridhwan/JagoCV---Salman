@@ -1,4 +1,5 @@
 // Resume Builder Logic
+import { bindResumeFormEvents } from "../utils/resume";
 
 export function registerResumeBuilderGlobals(): void {
   (window as any).goToResumeStep = goToResumeStep;
@@ -158,13 +159,5 @@ export function bindResumeBuilderEvents(): void {
     });
   });
 
-  // Manual Generate Button (Resume)
-  const btnManualGenerateResume = document.getElementById("btn-manual-generate-resume");
-  if (btnManualGenerateResume) {
-    btnManualGenerateResume.addEventListener("click", () => {
-      if ((window as any).showToast) {
-        (window as any).showToast("Mempersiapkan Resume Visual Anda... ✨");
-      }
-    });
-  }
+  bindResumeFormEvents();
 }

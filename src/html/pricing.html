@@ -1,405 +1,101 @@
-<div class="max-w-6xl mx-auto mt-6">
+<div class="max-w-3xl mx-auto mt-6">
+  <!-- Trigger navigasi tak terlihat: tombol "Top Up Saldo" pada halaman profil
+       memicu klik tombol ini (btn-upgrade-plan → router.ts → view-pricing).
+       Harus TETAP DIRANGKAI dalam layout (bukan display:none) agar addEventListener
+       tetap dapat dipasang dan click() tetap menghasilkan event.
+       JANGAN dihapus — profil, mutasi poin, chip poin, dan modal top up bergantung padanya. -->
+  <button id="btn-upgrade-plan" class="sr-only" aria-hidden="true" tabindex="-1"
+    type="button">Top Up Poin</button>
+
   <!-- Back button -->
   <button
     id="btn-back-from-pricing"
     class="mb-10 flex items-center gap-2 text-slate-500 dark:text-slate-400 hover:text-slate-900 hover:bg-slate-100 dark:hover:bg-white/5 dark:hover:text-white px-3 py-2 rounded-xl transition-colors font-semibold"
   >
     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        stroke-width="2"
-        d="M10 19l-7-7m0 0l7-7m-7 7h18"
-      ></path>
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
     </svg>
     Kembali ke Profil
   </button>
 
-  <div class="text-center max-w-3xl mx-auto mb-16">
-    <h2
-      class="text-4xl md:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-4"
-    >
-      Langkah Tepat Menuju<br />
-      <span
-        class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-cyan-500"
-        >Karier Impian</span
-      >
+  <div class="text-center max-w-2xl mx-auto mb-10">
+    <h2 class="text-4xl md:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-4">
+      Isi Poin Generate<br />
+      <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-cyan-500">Top Up Sekarang</span>
     </h2>
     <p class="text-lg text-slate-600 dark:text-slate-400">
-      Pilih paket yang paling pas untukmu. Bebaskan potensi AI dan bersiaplah
-      memikat hati rekruter di mana saja.
+      Ketik nominal top up menggunakan keyboard, atau pilih nominal cepat di bawah.
+      Poin masuk otomatis setelah pembayaran berhasil.
     </p>
   </div>
 
-  <div
-    class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto items-start"
-  >
-    <!-- Plan 1: Starter / Free -->
-    <div
-      class="bg-white dark:bg-slate-900/60 rounded-[2.5rem] p-8 border border-slate-200 dark:border-slate-800 hover:border-blue-500/30 transition-all flex flex-col h-full transform hover:-translate-y-1"
-    >
-      <div class="mb-6">
-        <div
-          class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-400 mb-6"
-        >
-          <svg
-            class="w-6 h-6"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"
-            ></path>
-          </svg>
-        </div>
-        <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2">
-          Biasa
-        </h3>
-        <p class="text-sm text-slate-500 dark:text-slate-400">
-          Gratis selamanya, cocok bagi yang baru memulai.
-        </p>
-      </div>
-      <div class="mb-8">
-        <span class="text-4xl font-extrabold text-slate-900 dark:text-white"
-          >Rp 0</span
-        >
-        <span class="text-slate-500 dark:text-slate-400 font-medium"
-          >/bulan</span
-        >
-      </div>
-      <ul class="space-y-4 mb-8 flex-1">
-        <li class="flex items-start gap-3">
-          <svg
-            class="w-5 h-5 text-blue-500 mt-0.5 shrink-0"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M5 13l4 4L19 7"
-            ></path>
-          </svg>
-          <span class="text-sm text-slate-700 dark:text-slate-300"
-            >Buat hingga 2 CV</span
-          >
-        </li>
-        <li class="flex items-start gap-3">
-          <svg
-            class="w-5 h-5 text-blue-500 mt-0.5 shrink-0"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M5 13l4 4L19 7"
-            ></path>
-          </svg>
-          <span class="text-sm text-slate-700 dark:text-slate-300"
-            >1 Web Portfolio (Tema Standar)</span
-          >
-        </li>
-        <li class="flex items-start gap-3">
-          <svg
-            class="w-5 h-5 text-blue-500 mt-0.5 shrink-0"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M5 13l4 4L19 7"
-            ></path>
-          </svg>
-          <span class="text-sm text-slate-700 dark:text-slate-300"
-            >Akses AI Teks (Terbatas)</span
-          >
-        </li>
-        <li class="flex items-start gap-3 opacity-50">
-          <svg
-            class="w-5 h-5 text-slate-400 mt-0.5 shrink-0"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M6 18L18 6M6 6l12 12"
-            ></path>
-          </svg>
-          <span class="text-sm text-slate-500 dark:text-slate-400"
-            >Ekspor Multi-Format PDF/DOCX</span
-          >
-        </li>
-      </ul>
-      <button
-        class="w-full py-3.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 font-bold bg-slate-50 dark:bg-slate-800/50 cursor-default mt-auto"
-      >
-        Paket Anda Saat Ini
-      </button>
+  <!-- Kartu utama (putih, bayangan halus) -->
+  <div class="bg-white dark:bg-slate-900/70 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-[0_20px_60px_-25px_rgba(15,23,42,0.25)] p-6 md:p-10">
+
+    <!-- Label kontainer input -->
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400">Nominal Top Up</h3>
+      <span class="px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 text-[11px] font-bold uppercase tracking-wide">IDR · Rupiah</span>
     </div>
 
-    <!-- Plan 2: Pro -->
+    <!-- Kontainer input nominal (fokus utama, arang gelap) -->
     <div
-      class="bg-gradient-to-b from-blue-50 to-white dark:from-[#0f172a] dark:to-[#1e293b] rounded-[2.5rem] p-8 border border-blue-200 dark:border-blue-900 shadow-xl shadow-blue-500/10 hover:border-blue-400 dark:hover:border-blue-700 transition-all flex flex-col h-full transform hover:-translate-y-1 relative"
+      id="topup-amount-box"
+      class="topup-amount-box relative px-6 py-12 md:py-14 cursor-text select-none"
     >
-      <div class="mb-6">
-        <div
-          class="w-12 h-12 rounded-2xl bg-blue-500 flex items-center justify-center text-white mb-6 shadow-md shadow-blue-500/30"
-        >
-          <svg
-            class="w-6 h-6"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M13 10V3L4 14h7v7l9-11h-7z"
-            ></path>
-          </svg>
-        </div>
-        <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2">
-          Go
-        </h3>
-        <p class="text-sm text-slate-600 dark:text-slate-300">
-          Buka potensi penuh untuk memaksimalkan peluang.
-        </p>
+      <div class="flex items-center justify-center gap-3 min-h-[4.5rem] flex-wrap">
+        <span id="topup-currency" class="topup-rp is-idle">Rp</span>
+        <span id="topup-amount-text" class="topup-amount-text whitespace-nowrap"></span>
+        <span id="topup-caret" class="topup-caret is-idle" aria-hidden="true"></span>
       </div>
-      <div class="mb-8">
-        <span class="text-4xl font-extrabold text-slate-900 dark:text-white"
-          >Rp 49K</span
-        >
-        <span class="text-slate-500 dark:text-slate-400 font-medium"
-          >/bulan</span
-        >
-      </div>
-      <ul class="space-y-4 mb-8 flex-1">
-        <li class="flex items-start gap-3">
-          <div
-            class="w-5 h-5 rounded-full bg-blue-500/20 flex items-center justify-center mt-0.5 shrink-0"
-          >
-            <svg
-              class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M5 13l4 4L19 7"
-              ></path>
-            </svg>
-          </div>
-          <span class="text-sm text-slate-700 dark:text-slate-200"
-            >Buat CV Tak Terbatas</span
-          >
-        </li>
-        <li class="flex items-start gap-3">
-          <div
-            class="w-5 h-5 rounded-full bg-blue-500/20 flex items-center justify-center mt-0.5 shrink-0"
-          >
-            <svg
-              class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M5 13l4 4L19 7"
-              ></path>
-            </svg>
-          </div>
-          <span class="text-sm text-slate-700 dark:text-slate-200"
-            >Semua Tema Web Portfolio (Termasuk Premium Animasi)</span
-          >
-        </li>
-        <li class="flex items-start gap-3">
-          <div
-            class="w-5 h-5 rounded-full bg-blue-500/20 flex items-center justify-center mt-0.5 shrink-0"
-          >
-            <svg
-              class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M5 13l4 4L19 7"
-              ></path>
-            </svg>
-          </div>
-          <span class="text-sm text-slate-700 dark:text-slate-200"
-            >Akses Penuh Fitur AI (Cover Letter, Perbaikan Teks, Analisis
-            CV)</span
-          >
-        </li>
-        <li class="flex items-start gap-3">
-          <div
-            class="w-5 h-5 rounded-full bg-blue-500/20 flex items-center justify-center mt-0.5 shrink-0"
-          >
-            <svg
-              class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M5 13l4 4L19 7"
-              ></path>
-            </svg>
-          </div>
-          <span class="text-sm text-slate-700 dark:text-slate-200"
-            >Unduh PDF Kualitas Tinggi tanpa Watermark</span
-          >
-        </li>
-      </ul>
-      <button
-        class="w-full py-3.5 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-bold hover:shadow-lg hover:shadow-blue-500/30 transition-all mt-auto transform hover:-translate-y-0.5"
-      >
-        Pilih Go
-      </button>
+      <!-- Input asli (transparan) menutupi seluruh kontainer agar klik & ketikan keyboard fisik langsung terfokus -->
+      <input
+        id="topup-amount-input"
+        type="text"
+        inputmode="numeric"
+        autocomplete="off"
+        spellcheck="false"
+        aria-label="Nominal top up"
+        class="absolute inset-0 w-full h-full opacity-0 cursor-text"
+      />
     </div>
 
-    <!-- Plan 3: Lifetime / Enterprise -->
-    <div
-      class="bg-gradient-to-br from-slate-900 via-[#1e293b] to-slate-900 dark:from-[#0f1115] dark:via-[#1a1c23] dark:to-[#0f1115] rounded-[2.5rem] p-8 border border-amber-500/40 shadow-2xl shadow-amber-500/20 hover:shadow-amber-500/30 hover:border-amber-500/60 transition-all flex flex-col h-full transform hover:-translate-y-2 relative overflow-hidden group"
-    >
-      <div
-        class="absolute inset-0 bg-gradient-to-br from-amber-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"
-      ></div>
-      <div class="mb-6 relative z-10">
-        <div
-          class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white mb-6 shadow-lg shadow-amber-500/30"
-        >
-          <svg
-            class="w-6 h-6"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="3"
-              d="M5 13l4 4L19 7"
-            ></path>
-          </svg>
-        </div>
-        <h3 class="text-xl font-bold text-white mb-2">Ultra</h3>
-        <p class="text-sm text-slate-300">
-          Bayar sekali, nikmati semua fitur unggulan selamanya.
+    <!-- Area sekunder: konfirmasi nilai yang dimasukkan (minimalis, garis tipis) -->
+    <div class="mt-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 px-5 py-3.5 flex items-center justify-between gap-4">
+      <div class="min-w-0">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Nilai Top Up</p>
+        <p id="topup-confirm" class="text-sm font-semibold text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+          Belum ada nominal dimasukkan
         </p>
       </div>
-      <div class="mb-8 relative z-10">
-        <span class="text-4xl font-extrabold text-white">Rp 299K</span>
-        <span class="text-amber-500/80 font-medium">/sekali bayar</span>
-      </div>
-      <ul class="space-y-4 mb-8 flex-1 relative z-10">
-        <li class="flex items-start gap-3">
-          <svg
-            class="w-5 h-5 text-amber-500 mt-0.5 shrink-0"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M5 13l4 4L19 7"
-            ></path>
-          </svg>
-          <span class="text-sm text-slate-200"
-            >Semua Fitur Go Tanpa Batas Waktu</span
-          >
-        </li>
-        <li class="flex items-start gap-3">
-          <svg
-            class="w-5 h-5 text-amber-500 mt-0.5 shrink-0"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M5 13l4 4L19 7"
-            ></path>
-          </svg>
-          <span class="text-sm text-slate-200"
-            >Akses Terdahulu ke Tema &amp; Template Baru</span
-          >
-        </li>
-        <li class="flex items-start gap-3">
-          <svg
-            class="w-5 h-5 text-amber-500 mt-0.5 shrink-0"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M5 13l4 4L19 7"
-            ></path>
-          </svg>
-          <span class="text-sm text-slate-200"
-            >Dukungan Prioritas 24/7 (WhatsApp &amp; Email)</span
-          >
-        </li>
-        <li class="flex items-start gap-3">
-          <svg
-            class="w-5 h-5 text-amber-500 mt-0.5 shrink-0"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M5 13l4 4L19 7"
-            ></path>
-          </svg>
-          <span class="text-sm text-slate-200"
-            >Custom Subdomain (opsi link personalisasi)</span
-          >
-        </li>
-      </ul>
-      <button
-        class="relative z-10 w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 text-white font-bold hover:shadow-lg hover:shadow-amber-500/40 transition-all mt-auto transform hover:-translate-y-0.5 border-none"
-      >
-        Pilih Ultra
-      </button>
+      <span
+        id="topup-status"
+        class="shrink-0 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-[11px] font-bold uppercase tracking-wide transition-colors"
+      >Menunggu</span>
     </div>
+
+    <!-- Divider -->
+    <div class="my-8 border-t border-dashed border-slate-200 dark:border-slate-800"></div>
+
+    <!-- Nominal cepat (IDR) -->
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-base font-bold text-slate-800 dark:text-slate-100">Nominal (IDR)</h3>
+      <p class="text-xs text-slate-400 dark:text-slate-500">Klik untuk mengisi otomatis</p>
+    </div>
+    <div id="topup-quick-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+      <!-- Kartu nominal cepat dirender oleh src/js/views/pricing.ts -->
+    </div>
+
+    <!-- CTA (stub — checkout diaktifkan pada tahap berikutnya) -->
+    <button
+      id="btn-topup-continue"
+      disabled
+      class="mt-8 w-full px-5 py-4 rounded-xl font-bold text-white bg-gradient-to-r from-blue-600 to-cyan-500 shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover:brightness-105 transition-all disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none"
+    >
+      Lanjutkan ke Pembayaran
+    </button>
+    <p class="text-center text-xs text-slate-400 dark:text-slate-500 mt-3">
+      Antarmuka web desktop — ketik langsung dengan keyboard fisik, tanpa keypad di layar.
+    </p>
   </div>
 </div>
