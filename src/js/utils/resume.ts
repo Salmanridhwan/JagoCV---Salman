@@ -7,7 +7,7 @@ import { getToken } from "./auth";
 import { showToast } from "./toast";
 import { spendPointForGenerate } from "./points";
 import { hideAllViews, showView } from "../views/router";
-import { escapeHtml, fmtMonth, apiBase } from "./cvData";
+import { escapeHtml, fmtMonth, apiBase, fetchCvDocuments, fetchCvPayload } from "./cvData";
 import { Repeatable, type Entry } from "./repeatable";
 
 export interface ResumeExp { company: string; position: string; start: string; end: string; current: boolean; desc: string }
@@ -466,6 +466,7 @@ export function updateResumeLivePreview(): void {
 }
 
 export function bindResumeFormEvents(): void {
+  document.getElementById("btn-import-ats")?.addEventListener("click", () => void importAtsIntoResume());
   expList.init();
   eduList.init();
   projList.init();
@@ -510,4 +511,46 @@ export function bindResumeFormEvents(): void {
   });
 
   document.getElementById("btn-resume-download")?.addEventListener("click", downloadResumePdf);
+}
+
+
+/** Isi form resume dari CV ATS terbaru milik user (tema & foto resume tetap). */
+export async function importAtsIntoResume(): Promise<void> {
+  if (!getToken()) {
+    showToast("Masuk dulu untuk mengimpor data CV ATS.");
+    return;
+  }
+  const docs = await fetchCvDocuments();
+  const latest = docs
+    .filter((d) => d.type === "ATS CV")
+    .sort((a, b) => (b.updated_at || b.created_at).localeCompare(a.updated_at || a.created_at))[0];
+  if (!latest) {
+    showToast("Belum ada CV ATS. Buat CV ATS dulu untuk bisa mengimpor datanya.");
+    return;
+  }
+  const cv = await fetchCvPayload(latest.id);
+  if (!cv) return;
+  const base = collectResumeForm();
+  fillResumeForm({
+    ...base,
+    full_name: cv.full_name,
+    target_role: cv.target_role,
+    email: cv.email,
+    phone: cv.phone,
+    location: cv.location,
+    linkedin: cv.linkedin_url,
+    website: cv.portfolio_url,
+    summary: cv.summary,
+    skills: cv.skills,
+    experiences: cv.experiences.map((x) => ({
+      company: x.company, position: x.position, start: x.start_date,
+      end: x.current ? "" : x.end_date, current: !!x.current, desc: x.description,
+    })),
+    education: cv.education.map((x) => ({
+      institution: x.institution,
+      degree: [x.degree, x.field_of_study].filter(Boolean).join(" - "),
+      start: x.start_year, end: x.end_year,
+    })),
+  });
+  showToast(`Data dari "${latest.title}" berhasil diimpor.`);
 }

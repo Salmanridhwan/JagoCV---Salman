@@ -1,3 +1,4 @@
+import { bindCvAiTools } from "./utils/cv-ai";
 import { bindShowcaseEvents } from "./views/showcase";
 import { initTheme, bindThemeToggles } from "./utils/theme";
 import { registerGlobalToast } from "./utils/toast";
@@ -76,6 +77,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initHero3D();
   initLandingSections();
   bindShowcaseEvents();
+  bindCvAiTools();
   bindModalEvents();
   // Halaman Edit Profil (form + simpan + sinkron ke profil/topbar)
   bindEditProfileEvents();

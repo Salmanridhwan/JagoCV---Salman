@@ -65,6 +65,23 @@
   </div>
 </div>
 
+<!-- Alat AI untuk CV -->
+<div id="cv-ai-bar" class="max-w-4xl mx-auto mb-5 rounded-2xl border border-indigo-200/60 dark:border-indigo-500/20 bg-indigo-50/60 dark:bg-indigo-500/5 p-4">
+  <div class="flex flex-wrap items-center gap-2">
+    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mr-1">Alat AI</span>
+    <button type="button" data-ai="improve" class="px-3 py-2 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-indigo-400 transition-colors">✨ Sempurnakan dengan AI</button>
+    <button type="button" data-ai="score" class="px-3 py-2 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-indigo-400 transition-colors">📄 Cek Skor ATS</button>
+    <button type="button" data-ai="typos" class="px-3 py-2 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-indigo-400 transition-colors">🔍 Cari Salah Ketik</button>
+    <button type="button" data-ai="translate-id" class="px-3 py-2 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-indigo-400 transition-colors">🌐 Terjemahkan ke Bahasa Indonesia</button>
+    <button type="button" data-ai="translate-en" class="px-3 py-2 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-indigo-400 transition-colors">🌐 Translate to English</button>
+  </div>
+  <div class="flex gap-2 mt-3">
+    <input id="cv-ai-instruction" type="text" maxlength="500" placeholder="Instruksi untuk 'Sempurnakan dengan AI' (opsional), mis. buat lebih formal"
+      class="flex-1 bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-800 dark:text-slate-200 outline-none focus:ring-1 focus:ring-indigo-500" />
+  </div>
+  <div id="cv-ai-output" class="hidden mt-4 text-sm text-slate-700 dark:text-slate-300"></div>
+</div>
+
 <div
   class="max-w-4xl mx-auto bg-white border border-slate-200 rounded-md shadow-2xl p-8 sm:p-12 text-slate-900 font-sans leading-relaxed text-sm relative"
   id="cv-document-container"

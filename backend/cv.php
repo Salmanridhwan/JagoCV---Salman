@@ -122,6 +122,26 @@ if ($method === 'DELETE') {
     json_response(true, ['message' => 'Dokumen dihapus.']);
 }
 
+// ── POST ?update=ID: perbarui isi dokumen milik sendiri ─────────────
+if (isset($_GET['update'])) {
+    $upId = (int) $_GET['update'];
+    $own = db()->prepare('SELECT id FROM documents WHERE id = ? AND user_id = ?');
+    $own->execute([$upId, $userId]);
+    if (!$own->fetch()) {
+        json_fail('Dokumen tidak ditemukan.', 404);
+    }
+    $upBody = json_body();
+    if (field_str($upBody, 'full_name') === '') {
+        json_fail('Nama lengkap wajib diisi.');
+    }
+    db()->prepare(
+        'INSERT INTO document_details (document_id, payload) VALUES (?, ?)
+         ON DUPLICATE KEY UPDATE payload = VALUES(payload)'
+    )->execute([$upId, json_encode($upBody, JSON_UNESCAPED_UNICODE)]);
+    db()->prepare('UPDATE documents SET updated_at = NOW() WHERE id = ?')->execute([$upId]);
+    json_response(true, ['message' => 'Dokumen diperbarui.']);
+}
+
 // ── POST: simpan CV baru ─────────────────────────────────────────────
 $body       = json_body();
 $fullName   = field_str($body, 'full_name');

@@ -22,10 +22,7 @@ export interface PortfolioData {
   emoji: string;
   bio: string;
   about: string;
-  l1_title: string;
-  l1_url: string;
-  l2_title: string;
-  l2_url: string;
+  links: { title: string; url: string }[];
   projects: PfProj[];
   experiences: PfExp[];
   education: PfEdu[];
@@ -38,7 +35,7 @@ export interface PortfolioData {
 }
 
 const TEXT_FIELDS = [
-  "slug", "location", "emoji", "bio", "about", "l1_title", "l1_url", "l2_title", "l2_url",
+  "slug", "location", "emoji", "bio", "about", 
 ] as const;
 
 const LAYOUT_COUNT = 6; // Bento Gelap, Linktree Neon, Standar Klasik, Dev Terminal, Editorial Serif, Aura Kaca
@@ -51,8 +48,9 @@ const FONTS: Record<string, string> = {
 
 const projList = new Repeatable({ stepId: "portfolio-step-3", attr: "data-pf", prefix: "proj_", emptyText: "Belum ada proyek. Klik \"Tambah Proyek\" untuk menambah.", onChange: () => updatePortfolioLivePreview() });
 const expList = new Repeatable({ stepId: "portfolio-step-4", attr: "data-pf", prefix: "exp_", emptyText: "Belum ada pengalaman. Klik \"Tambah Peran\" untuk menambah.", onChange: () => updatePortfolioLivePreview() });
+const linkList = new Repeatable({ stepId: "portfolio-step-2", attr: "data-pf", prefix: "link_", emptyText: "Belum ada tautan. Klik \"Tambah Tautan\" untuk menambah.", onChange: () => updatePortfolioLivePreview() });
 const eduList = new Repeatable({ stepId: "portfolio-step-5", attr: "data-pf", prefix: "edu_", emptyText: "Belum ada pendidikan. Klik \"Tambah Pendidikan\" untuk menambah.", onChange: () => updatePortfolioLivePreview() });
-const REPEAT_PREFIX = /^(exp|edu|proj)_/;
+const REPEAT_PREFIX = /^(exp|edu|proj|link)_/;
 const str = (v: unknown): string => (typeof v === "string" ? v : "");
 
 /** Portofolio lama menyimpan satu entri sebagai field datar. */
@@ -68,6 +66,11 @@ function normalizePortfolio(raw: PortfolioData): PortfolioData {
     d.education = f("edu_institution") || f("edu_degree")
       ? [{ institution: f("edu_institution"), degree: f("edu_degree"), start: f("edu_start"), end: f("edu_end") }]
       : [];
+  if (!Array.isArray(d.links)) {
+    d.links = [1, 2]
+      .map((n) => ({ title: f(`l${n}_title`), url: f(`l${n}_url`) }))
+      .filter((l) => l.title || l.url);
+  }
   if (!Array.isArray(d.skills)) d.skills = [];
   return d as unknown as PortfolioData;
 }
@@ -93,6 +96,7 @@ export function collectPortfolioForm(): PortfolioData {
     full_name: (namePart ?? "").trim(),
     target_role: roleParts.join("|").trim(),
     skills: get("skills").split(/[,\n]/).map((x) => x.trim()).filter(Boolean),
+    links: linkList.collect().map((e) => ({ title: str(e.title), url: str(e.url) })),
     projects: projList.collect().map((e) => ({ name: str(e.name), url: str(e.url), desc: str(e.desc) })),
     experiences: expList.collect().map((e) => ({ company: str(e.company), position: str(e.position), start: str(e.start), end: e.current ? "" : str(e.end), current: !!e.current, desc: str(e.desc) })),
     education: eduList.collect().map((e) => ({ institution: str(e.institution), degree: str(e.degree), start: str(e.start), end: str(e.end) })),
@@ -108,6 +112,7 @@ export function collectPortfolioForm(): PortfolioData {
 }
 
 export function clearPortfolioForm(): void {
+  linkList.reset();
   projList.reset();
   expList.reset();
   eduList.reset();
@@ -133,6 +138,7 @@ export function fillPortfolioForm(raw: PortfolioData): void {
     else if (k === "skills") el.value = (d.skills ?? []).join(", ");
     else el.value = String((d as unknown as Record<string, unknown>)[k] ?? "");
   });
+  linkList.fill(d.links as unknown as Entry[]);
   projList.fill(d.projects as unknown as Entry[]);
   expList.fill(d.experiences as unknown as Entry[]);
   eduList.fill(d.education as unknown as Entry[]);
@@ -285,13 +291,10 @@ export function renderPortfolio(raw: PortfolioData, el: HTMLElement | null): voi
   </div>`;
 
   const pill = d.layout === 1;
-  const links = [
-    [d.l1_title, d.l1_url],
-    [d.l2_title, d.l2_url],
-  ]
-    .filter(([title, url]) => title || url)
+  const links = d.links
+    .filter((l) => l.title || l.url)
     .map(
-      ([title, url]) =>
+      ({ title, url }) =>
         `<a href="${e(toUrl(url))}" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;color:${d.layout === 3 ? a : t.text};font-weight:700;font-size:13px;padding:12px 16px;margin-bottom:10px;border-radius:${pill ? "9999px" : t.radius};border:1px solid ${pill ? a : t.border};background:${pill ? `${a}22` : t.card};${pill ? `box-shadow:0 0 18px ${a}66;` : ""}">${t.prefix ? "&gt; " : ""}${e(title || url)}</a>`,
     )
     .join("");
@@ -364,7 +367,7 @@ export function updatePortfolioLivePreview(): void {
   if (!d.target_role) d.target_role = "Peran profesional";
   if (empty) {
     d.bio = "Slogan singkat Anda tampil di sini.";
-    d.l1_title = "Tautan pertama";
+    d.links = [{ title: "Tautan pertama", url: "" }];
     d.about = "Cerita singkat tentang Anda.";
     d.skills = ["Keahlian 1", "Keahlian 2"];
   }
@@ -476,6 +479,7 @@ export async function generatePortfolioFromForm(): Promise<void> {
 }
 
 export function bindPortfolioFormEvents(): void {
+  linkList.init();
   projList.init();
   expList.init();
   eduList.init();

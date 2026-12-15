@@ -684,7 +684,17 @@ export function bindCvLivePreview(): void {
 // ── Render hasil CV (dokumen A4) ─────────────────────────────────────
 
 /** Render CV lengkap ke #cv-document-container di view-cv-result. */
+/** Data CV yang sedang tampil di halaman hasil + id dokumennya di server. */
+let currentCv: CvFormData | null = null;
+let currentCvDocId: number | null = null;
+export const getCurrentCv = (): CvFormData | null => currentCv;
+export const getCurrentCvDocId = (): number | null => currentCvDocId;
+export function setCurrentCvDocId(id: number | null): void {
+  currentCvDocId = id;
+}
+
 export function renderCvResult(data: CvFormData, root: HTMLElement | null): void {
+  currentCv = data;
   const container = document.getElementById("cv-document-container") ?? root;
   if (!container) return;
 
@@ -936,6 +946,7 @@ export async function saveCvToServer(data: CvFormData): Promise<boolean> {
       return false;
     }
 
+    currentCvDocId = result.document?.id ?? null;
     window.dispatchEvent(new Event("jagocv:docs-changed"));
     showToast(
       `CV tersimpan sebagai ${result.document?.doc_code ?? "dokumen baru"} di akun Anda ✅`,
@@ -1045,7 +1056,7 @@ export async function fetchCvDocuments(): Promise<ServerCvDoc[]> {
   }
 }
 
-async function fetchCvPayload(id: number): Promise<CvFormData | null> {
+export async function fetchCvPayload(id: number): Promise<CvFormData | null> {
   try {
     const res = await fetch(`${API_BASE}/cv.php?id=${id}`, { headers: authJsonHeaders() });
     const json = await res.json().catch(() => null);
@@ -1100,6 +1111,7 @@ export async function openCvDocument(id: number, download = false): Promise<void
   const data = await fetchCvPayload(id);
   if (!data) return;
   renderCvResult(data, document.getElementById("view-cv-result"));
+  currentCvDocId = id;
   hideAllViews();
   showView(document.getElementById("view-cv-result"));
   window.scrollTo(0, 0);
