@@ -147,6 +147,18 @@ function verify_token(string $token): ?array
 }
 
 /** Ambil user dari Authorization: Bearer header. Berhenti 401 bila tidak valid. */
+/** Tolak akun yang dinonaktifkan admin (status suspended/banned) dengan 403. */
+function ensure_account_active(array $user): void
+{
+    $status = (string) ($user['status'] ?? 'active');
+    if ($status === 'suspended') {
+        json_fail('Akun Anda sedang dinonaktifkan oleh admin. Hubungi admin untuk bantuan.', 403);
+    }
+    if ($status === 'banned') {
+        json_fail('Akun Anda diblokir oleh admin.', 403);
+    }
+}
+
 function require_user(): array
 {
     $header  = $_SERVER['HTTP_AUTHORIZATION'] ?? ($_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '');
@@ -162,13 +174,14 @@ function require_user(): array
         json_fail('Sesi tidak valid atau sudah kedaluwarsa. Silakan login kembali.', 401);
     }
 
-    $stmt = db()->prepare('SELECT id, first_name, last_name, email, google_sub, avatar_url, role, plan, portfolio_views, points, is_new_user, auth_provider FROM users WHERE id = ?');
+    $stmt = db()->prepare('SELECT id, first_name, last_name, email, google_sub, avatar_url, role, plan, portfolio_views, points, is_new_user, auth_provider, status FROM users WHERE id = ?');
     $stmt->execute([(int) $payload['sub']]);
     $user = $stmt->fetch();
 
     if (!$user) {
         json_fail('Akun tidak ditemukan.', 401);
     }
+    ensure_account_active($user);
 
     return $user;
 }
@@ -291,4 +304,23 @@ function public_user(array $user): array
         'is_new_user'     => (bool) ($user['is_new_user'] ?? false),
         'auth_provider'   => (string) ($user['auth_provider'] ?? 'local'),
     ];
+}
+
+
+/**
+ * Netralkan "CSV/formula injection": sel yang diawali = + - @ (atau tab/CR)
+ * diberi awalan tanda kutip tunggal agar Excel/Sheets tidak menjalankannya.
+ */
+function csv_safe($value)
+{
+    if (!is_string($value) || $value === '') {
+        return $value;
+    }
+    return preg_match('/^[=+\-@\t\r]/', $value) ? "'" . $value : $value;
+}
+
+/** Terapkan csv_safe ke satu baris CSV. */
+function csv_row(array $row): array
+{
+    return array_map('csv_safe', $row);
 }

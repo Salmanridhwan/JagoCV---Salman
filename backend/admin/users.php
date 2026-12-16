@@ -141,7 +141,7 @@ if ($method === 'GET' && (($_GET['export'] ?? '') === 'csv')) {
         'Terakhir Aktivitas',
     ]);
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-        fputcsv($out, [
+        fputcsv($out, csv_row([
             'USR-' . str_pad((string) $row['id'], 4, '0', STR_PAD_LEFT),
             trim((string) $row['nama']),
             $row['email'],
@@ -150,7 +150,7 @@ if ($method === 'GET' && (($_GET['export'] ?? '') === 'csv')) {
             (int) $row['docs_count'],
             $row['created_at'],
             $row['last_activity'],
-        ]);
+        ]));
     }
     fclose($out);
     log_audit(

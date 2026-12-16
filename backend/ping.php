@@ -23,7 +23,7 @@ try {
 
     $expected = [
         'users', 'documents', 'subscriptions', 'topup_packages', 'point_transactions',
-        'document_details', 'templates', 'token_packages', 'audit_logs',
+        'document_details', 'cv_drafts', 'templates', 'token_packages', 'audit_logs',
     ];
     foreach ($expected as $table) {
         try {

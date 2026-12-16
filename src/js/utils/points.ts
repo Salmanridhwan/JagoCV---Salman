@@ -246,7 +246,7 @@ export async function spendPointForGenerate(layout?: string): Promise<boolean> {
     const cost = data.token
       ? ` · ${data.token.name} (Rp ${new Intl.NumberFormat("id-ID").format(data.token.cost_per_generate)}/generate)`
       : "";
-    showToast(`Berhasil! 1 token dipakai${cost}. Sisa token: ${points}.`);
+    showToast(`Berhasil! 1 poin dipakai${cost}. Sisa poin: ${points}.`);
     return true;
   } catch {
     showToast(

@@ -14,11 +14,10 @@ USE `jagocv`;
 --    Model role granular (admin_roles) = PERLU KEPUTUSAN — fase ini
 --    memakai single-flag sesuai keputusan sementara.
 -- ---------------------------------------------------------------------
--- ALTER TABLE ... ADD COLUMN tidak punya IF NOT EXISTS di semua versi;
--- jalankan bila kolom belum ada (phpMyAdmin akan memberi tahu bila duplikat).
+-- Memakai ADD COLUMN IF NOT EXISTS (MariaDB/XAMPP) sehingga aman dijalankan ulang.
 ALTER TABLE `users`
-  ADD COLUMN `is_admin` TINYINT(1) NOT NULL DEFAULT 0 AFTER `is_new_user`,
-  ADD COLUMN `status` ENUM('active','suspended','banned') NOT NULL DEFAULT 'active' AFTER `is_admin`;
+  ADD COLUMN IF NOT EXISTS `is_admin` TINYINT(1) NOT NULL DEFAULT 0 AFTER `is_new_user`,
+  ADD COLUMN IF NOT EXISTS `status` ENUM('active','suspended','banned') NOT NULL DEFAULT 'active' AFTER `is_admin`;
 
 -- ---------------------------------------------------------------------
 -- 2. Tabel templates (Menu 2 — Manajemen Template)
@@ -88,16 +87,13 @@ CREATE TABLE IF NOT EXISTS `admin_login_attempts` (
   COLLATE = utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
--- 5. Seed: akun superadmin + 3 template awal (F8)
---    WAJIB GANTI password setelah login pertama (development saja).
---    Email    : admin@jagocv.local
---    Password : Admin#12345
+-- 5. Seed: 3 template awal (F8)
+--    Akun admin TIDAK dibuat di sini (tidak ada password bawaan di repo).
+--    Buat/ubah admin lewat terminal:
+--      php backend/admin/create_admin.php email@anda.com
+--    (password akan diminta, tidak ditampilkan).
 -- ---------------------------------------------------------------------
-INSERT INTO `users` (`first_name`, `last_name`, `email`, `password_hash`, `role`, `plan`, `auth_provider`, `is_admin`, `status`, `is_new_user`)
-VALUES ('Budiono', 'Siregar', 'admin@jagocv.local', '$2y$10$eSP1Pm460vwWHaLDZFj1rexu5qqHLZapOXR5hwC0phZk9JREjdG6W', 'Super Admin', 'free', 'local', 1, 'active', 0)
-ON DUPLICATE KEY UPDATE `is_admin` = 1, `password_hash` = VALUES(`password_hash`);
-
-SET @admin_id = (SELECT `id` FROM `users` WHERE `email` = 'admin@jagocv.local' LIMIT 1);
+SET @admin_id = (SELECT `id` FROM `users` WHERE `is_admin` = 1 ORDER BY `id` LIMIT 1);
 
 INSERT INTO `templates` (`name`, `category`, `description`, `config_json`, `layout_key`, `engine_version`, `status`, `created_by`) VALUES
 ('Modern Minimalist ATS', 'CV ATS', 'Dokumen didukung: CV ATS & Resume Standar — layout bawaan application jagoCV.', JSON_OBJECT('layout', 'standar'), 'standar', 'v2.4', 'published', @admin_id),

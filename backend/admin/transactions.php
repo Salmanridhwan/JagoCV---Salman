@@ -205,7 +205,7 @@ if ($httpMethod === 'GET' && ($_GET['export'] ?? '') === 'csv') {
         'Metode', 'Jenis Transaksi', 'Paket', 'Poin', 'Status', 'Waktu Transaksi', 'Batas Bayar',
     ]);
     while ($row = $stmt->fetch()) {
-        fputcsv($out, [
+        fputcsv($out, csv_row([
             'TRX-' . str_pad((string) $row['id'], 5, '0', STR_PAD_LEFT),
             $row['payment_ref'] ?? '',
             trim((string) $row['nama']),
@@ -222,7 +222,7 @@ if ($httpMethod === 'GET' && ($_GET['export'] ?? '') === 'csv') {
             $row['type'] === 'purchase' && in_array($row['ui_status'], ['pending', 'expired'], true)
                 ? (string) ($row['expires_effective'] ?? '')
                 : '',
-        ]);
+        ]));
     }
     fclose($out);
 
@@ -392,7 +392,7 @@ if ($httpMethod === 'POST') {
 
 $sumStmt = $pdo->prepare(
     'SELECT
-        COALESCE(SUM(CASE WHEN ' . TRX_UI_STATUS_SQL . " = 'success' THEN 1 ELSE 0 END), 0) AS success_count,
+        COALESCE(SUM(CASE WHEN ' . TRX_UI_STATUS_SQL . " = 'success' AND trx.type = 'purchase' THEN 1 ELSE 0 END), 0) AS success_count,
         COALESCE(SUM(CASE WHEN " . TRX_UI_STATUS_SQL . " = 'success' THEN trx.amount ELSE 0 END), 0) AS success_amount,
         COALESCE(SUM(CASE WHEN " . TRX_UI_STATUS_SQL . " = 'pending' THEN 1 ELSE 0 END), 0) AS pending_count,
         COALESCE(SUM(CASE WHEN " . TRX_UI_STATUS_SQL . " = 'expired' THEN 1 ELSE 0 END), 0) AS expired_count,

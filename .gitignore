@@ -6,3 +6,6 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Secret JWT dibuat otomatis per mesin
+backend/.jwt_secret

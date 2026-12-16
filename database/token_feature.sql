@@ -48,11 +48,11 @@ CREATE TABLE IF NOT EXISTS `token_packages` (
 --    (phpMyAdmin akan memberi tahu "Duplicate column name").
 -- ---------------------------------------------------------------------
 ALTER TABLE `templates`
-  ADD COLUMN `token_package_id` BIGINT UNSIGNED DEFAULT NULL
+  ADD COLUMN IF NOT EXISTS `token_package_id` BIGINT UNSIGNED DEFAULT NULL
     COMMENT 'Token yang dipakai saat generate dengan template ini' AFTER `layout_key`,
-  ADD KEY `idx_templates_token` (`token_package_id`),
+  ADD KEY IF NOT EXISTS `idx_templates_token` (`token_package_id`),
   ADD CONSTRAINT `fk_templates_token`
-    FOREIGN KEY (`token_package_id`) REFERENCES `token_packages` (`id`)
+    FOREIGN KEY IF NOT EXISTS (`token_package_id`) REFERENCES `token_packages` (`id`)
     ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- ---------------------------------------------------------------------

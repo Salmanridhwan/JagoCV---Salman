@@ -13,9 +13,40 @@ const DB_NAME = 'jagocv';
 const DB_USER = 'root';
 const DB_PASS = '';
 
-// ── Secret untuk menandatangani token sesi ──────────────────────────
-// GANTI di production! Bisa juga diset lewat environment variable.
-const APP_JWT_SECRET = 'ganti-secret-ini-dengan-string-acak-panjang';
+// ── Secret untuk menandatangani token sesi ─────────────────────────
+// Urutan sumber: environment variable APP_JWT_SECRET → baris APP_JWT_SECRET
+// di file .env → file backend/.jwt_secret (dibuat otomatis, acak, di-gitignore).
+// TIDAK ADA nilai bawaan yang tertanam di kode, sehingga token admin tidak
+// bisa dipalsukan dari kode sumber. Mengganti secret = semua sesi login keluar.
+function load_jwt_secret(): string
+{
+    $env = getenv('APP_JWT_SECRET');
+    if (is_string($env) && strlen($env) >= 32) {
+        return $env;
+    }
+    $envFile = dirname(__DIR__) . '/.env';
+    if (is_readable($envFile)
+        && preg_match('/^\s*APP_JWT_SECRET\s*=\s*["\']?([^\s"\']{32,})["\']?\s*$/m', (string) file_get_contents($envFile), $m)) {
+        return $m[1];
+    }
+    $file = __DIR__ . '/.jwt_secret';
+    if (is_readable($file)) {
+        $v = trim((string) file_get_contents($file));
+        if (strlen($v) >= 32) {
+            return $v;
+        }
+    }
+    $v = bin2hex(random_bytes(32));
+    if (@file_put_contents($file, $v, LOCK_EX) === false) {
+        http_response_code(500);
+        header('Content-Type: application/json');
+        echo json_encode(['ok' => false, 'message' => 'APP_JWT_SECRET belum diatur dan backend/.jwt_secret tidak bisa ditulis.']);
+        exit;
+    }
+    @chmod($file, 0600);
+    return $v;
+}
+define('APP_JWT_SECRET', load_jwt_secret());
 
 // ── CORS: izinkan Vite dev server & frontend lain ───────────────────
 $allowed_origins = [
