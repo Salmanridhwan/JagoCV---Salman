@@ -139,6 +139,7 @@ if ($existing) {
 if (!$user) {
     json_fail('Gagal menyimpan data pengguna.', 500);
 }
+ensure_account_active($user);
 
 json_response(true, [
     'message' => $message,

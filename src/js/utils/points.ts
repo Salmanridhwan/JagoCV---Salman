@@ -195,7 +195,7 @@ export async function initPointsUi(): Promise<void> {
  * modal yang sama ditampilkan.
  * Mengembalikan true bila poin berhasil dipakai (generate boleh lanjut).
  */
-export async function spendPointForGenerate(): Promise<boolean> {
+export async function spendPointForGenerate(layout?: string): Promise<boolean> {
   const token = getToken();
   if (!token) {
     showToast("Silakan login terlebih dahulu.");
@@ -203,7 +203,8 @@ export async function spendPointForGenerate(): Promise<boolean> {
   }
 
   // Pre-check saldo lokal: 0 poin → modal top up tanpa hit server.
-  if (getCachedPoints() <= 0) {
+  // Dengan layout, server yang memutuskan (template bisa gratis / berbiaya >1 poin).
+  if (!layout && getCachedPoints() <= 0) {
     openTopUpModal();
     return false;
   }
@@ -212,15 +213,26 @@ export async function spendPointForGenerate(): Promise<boolean> {
     const res = await fetch(`${API_BASE}/consume.php`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({}),
+      body: JSON.stringify(layout ? { layout } : {}),
     });
     const data = (await res.json().catch(() => null)) as
-      | { ok: boolean; points?: number; message?: string }
+      | {
+          ok: boolean;
+          points?: number;
+          spent?: number;
+          message?: string;
+          token?: { name: string; cost_per_generate: number };
+        }
       | null;
 
     if (res.status === 402) {
       // Backend memastikan poin benar-benar habis → modal pengarah ke topup.
       openTopUpModal();
+      return false;
+    }
+    if (res.status === 403) {
+      // Template memakai token yang dinonaktifkan admin.
+      showToast(data?.message ?? "Template ini sedang tidak tersedia untuk generate.");
       return false;
     }
     if (!data || !data.ok) {
@@ -231,7 +243,17 @@ export async function spendPointForGenerate(): Promise<boolean> {
     const points = data.points ?? 0;
     setPointsDisplay(points);
     cachePoints(points);
-    showToast(`Berhasil! 1 poin dipakai. Sisa poin: ${points}.`);
+
+    // Tampilkan token & biaya yang berlaku (bila template punya token terpasang).
+    const cost = data.token
+      ? ` · ${data.token.name} (Rp ${new Intl.NumberFormat("id-ID").format(data.token.cost_per_generate)}/generate)`
+      : "";
+    const spent = data.spent ?? 1;
+    showToast(
+      spent > 0
+        ? `Berhasil! ${spent} poin dipakai${cost}. Sisa poin: ${points}.`
+        : `Berhasil! Template ini gratis${cost}. Sisa poin: ${points}.`,
+    );
     return true;
   } catch {
     showToast(

@@ -25,7 +25,7 @@ if ($password === '') {
 }
 
 $stmt = db()->prepare(
-    'SELECT id, first_name, last_name, email, password_hash, google_sub, avatar_url, role, plan, portfolio_views, points, is_new_user, auth_provider
+    'SELECT id, first_name, last_name, email, password_hash, google_sub, avatar_url, role, plan, portfolio_views, points, is_new_user, auth_provider, status
      FROM users WHERE email = ?'
 );
 $stmt->execute([$email]);
@@ -35,6 +35,9 @@ $user = $stmt->fetch();
 if (!$user || $user['password_hash'] === null || !password_verify($password, (string) $user['password_hash'])) {
     json_fail('Email atau password salah.', 401);
 }
+
+// Akun yang disuspend/diblokir admin tidak boleh login (dicek setelah password benar).
+ensure_account_active($user);
 
 // Support rehash otomatis bila cost bcrypt berubah.
 if (password_needs_rehash((string) $user['password_hash'], PASSWORD_BCRYPT)) {
