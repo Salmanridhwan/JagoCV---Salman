@@ -349,7 +349,7 @@ function openForm(t: TokenRow | null): void {
             <label class="block text-xs font-semibold text-slate-600 mb-1.5">Harga sekali generate (Rp) *</label>
             <input id="tkf-cost" type="number" min="0" step="100" value="${t ? t.cost_per_generate : ""}" placeholder="2000"
                    class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-slate-400">
-            <p class="text-[11px] text-slate-400 mt-1">Nominal per 1× generate dokumen memakai token ini.</p>
+            <p class="text-[11px] text-slate-400 mt-1">Biaya per 1× generate dokumen. Dikonversi ke poin user: Rp2.000 = 1 poin (dibulatkan ke atas, minimal 1). Isi 0 untuk gratis.</p>
           </div>
         </div>
         <div>

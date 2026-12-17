@@ -1,8 +1,8 @@
 <?php
 /**
  * POST /backend/consume.php
- * Memakai 1 token untuk satu kali generate dokumen (CV / Resume / Portfolio).
- * Operasi atomik: token hanya berkurang bila masih > 0.
+ * Memakai poin untuk satu kali generate dokumen (CV / Resume / Portfolio).
+ * Operasi atomik: poin hanya berkurang bila saldo mencukupi.
  *
  * Body JSON (opsional):
  *   { "layout": "standar", "template_id": 1 }
@@ -11,8 +11,13 @@
  * pada template tersebut (templates.token_package_id):
  *   - token belum dipasang  → generate diizinkan (tanpa batas token).
  *   - token nonaktif        → generate DITOLAK 403.
- *   - token aktif           → generate diizinkan, biaya per generate dicatat
- *                             mengikuti token_packages.cost_per_generate.
+ *   - token aktif           → generate diizinkan; poin yang dipotong dihitung
+ *                             dari token_packages.cost_per_generate (Rupiah):
+ *                             biaya 0 = gratis (0 poin), selain itu
+ *                             ceil(biaya / nilai Rp per poin), minimal 1 poin.
+ *                             Tanpa token terpasang → 1 poin.
+ *
+ * Nilai Rp per poin: POINT_VALUE_RP di .env / environment (bawaan 2000).
  *
  * Respons: { ok, points, message, token? }
  */
@@ -33,6 +38,18 @@ $layout     = field_str($body, 'layout');
 $templateId = (int) ($body['template_id'] ?? 0);
 
 $pdo = db();
+
+/** Nilai 1 poin dalam Rupiah (konversi biaya per generate → poin). */
+function point_value_rp(): int
+{
+    $v = getenv('POINT_VALUE_RP');
+    if (($v === false || $v === '') && is_readable(dirname(__DIR__) . '/.env')
+        && preg_match('/^\s*POINT_VALUE_RP\s*=\s*["\']?(\d+)["\']?\s*$/m', (string) file_get_contents(dirname(__DIR__) . '/.env'), $m)) {
+        $v = $m[1];
+    }
+    $n = (int) $v;
+    return $n > 0 ? $n : 2000;
+}
 
 // ── Resolusi token dari template (bila konteksnya diketahui) ─────────
 $token = null;
@@ -91,28 +108,44 @@ if ($token !== null && !$token['is_active']) {
     );
 }
 
-// ── Kurangi 1 token secara atomik (cegah minus / double-spend) ───────
-$stmt = $pdo->prepare('UPDATE users SET points = points - 1 WHERE id = ? AND points > 0');
-$stmt->execute([$userId]);
+// ── Hitung poin yang dipotong ────────────────────────────────────────
+$cost = 1;
+if ($token !== null) {
+    $rupiah = $token['cost_per_generate'];
+    $cost   = $rupiah <= 0 ? 0 : max(1, (int) ceil($rupiah / point_value_rp()));
+}
 
-if ($stmt->rowCount() !== 1) {
-    json_fail('Token Anda habis. Silakan lakukan top up untuk melanjutkan.', 402);
+// ── Kurangi poin secara atomik (cegah minus / double-spend) ──────────
+if ($cost > 0) {
+    $stmt = $pdo->prepare('UPDATE users SET points = points - ? WHERE id = ? AND points >= ?');
+    $stmt->execute([$cost, $userId, $cost]);
+
+    if ($stmt->rowCount() !== 1) {
+        json_fail(
+            $cost > 1
+                ? "Poin tidak cukup: template ini butuh {$cost} poin per generate. Silakan top up untuk melanjutkan."
+                : 'Token Anda habis. Silakan lakukan top up untuk melanjutkan.',
+            402
+        );
+    }
 }
 
 // Catat riwayat pemakaian beserta token & biaya yang berlaku.
-$desc = 'Generate 1 dokumen';
+$desc = $cost > 0 ? 'Generate 1 dokumen' : 'Generate 1 dokumen (gratis)';
 if ($token !== null) {
-    $desc .= " — token {$token['name']} (Rp " . number_format($token['cost_per_generate'], 0, ',', '.') . '/generate)';
+    $desc .= " — token {$token['name']} (Rp " . number_format($token['cost_per_generate'], 0, ',', '.') . "/generate = {$cost} poin)";
 } elseif ($templateName !== null) {
     $desc .= " — template {$templateName}";
 }
 
-try {
-    $pdo->prepare(
-        "INSERT INTO point_transactions (user_id, type, points, description) VALUES (?, 'usage', -1, ?)"
-    )->execute([$userId, mb_substr($desc, 0, 255)]);
-} catch (PDOException $e) {
-    // Tabel point_transactions belum ada (migrasi belum dijalankan) — abaikan.
+if ($cost > 0) {
+    try {
+        $pdo->prepare(
+            "INSERT INTO point_transactions (user_id, type, points, description) VALUES (?, 'usage', ?, ?)"
+        )->execute([$userId, -$cost, mb_substr($desc, 0, 255)]);
+    } catch (PDOException $e) {
+        // Tabel point_transactions belum ada (migrasi belum dijalankan) — abaikan.
+    }
 }
 
 $stmt = $pdo->prepare('SELECT points FROM users WHERE id = ?');
@@ -121,7 +154,8 @@ $points = (int) ($stmt->fetch()['points'] ?? 0);
 
 $response = [
     'points'  => $points,
-    'message' => '1 token digunakan untuk generate.',
+    'spent'   => $cost,
+    'message' => $cost > 0 ? "{$cost} poin digunakan untuk generate." : 'Generate gratis, tidak ada poin yang dipotong.',
 ];
 if ($token !== null) {
     $response['token'] = $token;

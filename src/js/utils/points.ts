@@ -203,7 +203,8 @@ export async function spendPointForGenerate(layout?: string): Promise<boolean> {
   }
 
   // Pre-check saldo lokal: 0 poin → modal top up tanpa hit server.
-  if (getCachedPoints() <= 0) {
+  // Dengan layout, server yang memutuskan (template bisa gratis / berbiaya >1 poin).
+  if (!layout && getCachedPoints() <= 0) {
     openTopUpModal();
     return false;
   }
@@ -218,6 +219,7 @@ export async function spendPointForGenerate(layout?: string): Promise<boolean> {
       | {
           ok: boolean;
           points?: number;
+          spent?: number;
           message?: string;
           token?: { name: string; cost_per_generate: number };
         }
@@ -246,7 +248,12 @@ export async function spendPointForGenerate(layout?: string): Promise<boolean> {
     const cost = data.token
       ? ` · ${data.token.name} (Rp ${new Intl.NumberFormat("id-ID").format(data.token.cost_per_generate)}/generate)`
       : "";
-    showToast(`Berhasil! 1 poin dipakai${cost}. Sisa poin: ${points}.`);
+    const spent = data.spent ?? 1;
+    showToast(
+      spent > 0
+        ? `Berhasil! ${spent} poin dipakai${cost}. Sisa poin: ${points}.`
+        : `Berhasil! Template ini gratis${cost}. Sisa poin: ${points}.`,
+    );
     return true;
   } catch {
     showToast(
