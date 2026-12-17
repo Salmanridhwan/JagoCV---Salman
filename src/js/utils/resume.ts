@@ -8,6 +8,7 @@ import { showToast } from "./toast";
 import { spendPointForGenerate } from "./points";
 import { hideAllViews, showView } from "../views/router";
 import { escapeHtml, fmtMonth, apiBase, fetchCvDocuments, fetchCvPayload } from "./cvData";
+import { RESUME_LAYOUT_KEYS } from "./templateCatalog";
 import { Repeatable, type Entry } from "./repeatable";
 
 export interface ResumeExp { company: string; position: string; start: string; end: string; current: boolean; desc: string }
@@ -441,7 +442,7 @@ export async function generateResumeFromForm(): Promise<void> {
     document.querySelector<HTMLInputElement>('[data-rf="email"]')?.focus();
     return;
   }
-  const allowed = await spendPointForGenerate();
+  const allowed = await spendPointForGenerate(RESUME_LAYOUT_KEYS[selectedTheme]);
   if (!allowed) return;
 
   currentResumeDocId = null;

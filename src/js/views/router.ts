@@ -2,6 +2,7 @@
 
 import { clearPointsCache, clearSession } from "../utils/auth";
 import { spendPointForGenerate } from "../utils/points";
+import { refreshBuilderLayouts } from "../utils/templateCatalog";
 import { clearCvFormDom, resetCvDraftSession, generateCvFromManualForm, renderCvResult, readSelectedLayout } from "../utils/cvData";
 import { rememberLastView } from "../utils/navigation";
 import { prepareEditProfileForm } from "./edit-profile";
@@ -37,6 +38,8 @@ export function showView(view: HTMLElement | null): void {
     view.classList.add("block");
     // Ingat posisi halaman agar refresh tidak mengembalikan ke dashboard.
     if (view.id) rememberLastView(view.id);
+    // Builder dibuka → sinkronkan pilihan layout dengan katalog template admin.
+    if (view.id) void refreshBuilderLayouts(view.id);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 }

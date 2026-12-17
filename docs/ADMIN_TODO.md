@@ -3,8 +3,8 @@
 Ditandai saat branch `admin-fixes` di-push. Item yang sudah beres ada di riwayat commit.
 
 ## Belum dikerjakan
-- [ ] **Template admin belum terhubung ke aplikasi user.** Template yang dibuat/dipublish admin tidak muncul di pilihan builder. Resume & Portofolio memakai layout berupa angka indeks tanpa pemetaan ke `layout_key`; hanya CV ATS (`standar|tech|entry`) yang tersambung.
-- [ ] **Token per template hanya berlaku untuk CV ATS.** `resume.ts`, `portfolio.ts` dan tombol resume di `router.ts` memanggil `spendPointForGenerate()` tanpa `layout`, jadi token nonaktif tidak memblokir generate Resume/Portofolio.
+- [x] **Template admin terhubung ke builder CV, Resume, Portofolio** (`backend/templates.php`, `src/js/utils/templateCatalog.ts`). Layout yang di-draft/diarsipkan atau bertoken nonaktif disembunyikan; layout tanpa baris template tetap tersedia. Sisa: template **kustom** (tanpa `layout_key`) belum punya renderer sehingga belum bisa dipilih user, dan nama/thumbnail dari admin belum menggantikan label di builder.
+- [x] **Token per template berlaku untuk Resume & Portofolio** (kunci layout dikirim ke `consume.php`; server juga menolak 403 untuk template non-published).
 - [ ] **"Harga per generate" hanya label.** User tetap dipotong 1 poin; belum ada konversi biaya.
 - [ ] **5 menu sidebar "Segera":** Konfigurasi API AI, Feedback & Laporan, Audit Log Aktivitas, Laporan & Ekspor, Pengaturan Fitur. Pencarian topbar, notifikasi, dan tombol bahasa juga belum berfungsi.
 - [ ] **Thumbnail template dengan URL rusak** tampil sebagai ikon gambar pecah (belum ada fallback `onerror`).

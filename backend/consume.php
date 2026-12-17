@@ -39,7 +39,7 @@ $token = null;
 $templateName = null;
 
 try {
-    $sql = 'SELECT t.id, t.name, t.token_package_id,
+    $sql = 'SELECT t.id, t.name, t.status, t.token_package_id,
                    tk.id AS tk_id, tk.name AS tk_name, tk.token_amount, tk.cost_per_generate, tk.is_active
               FROM templates t
               LEFT JOIN token_packages tk ON tk.id = t.token_package_id
@@ -54,7 +54,8 @@ try {
     } else {
         $sql .= '0 = 1';
     }
-    $sql .= ' LIMIT 1';
+    // Satu layout_key bisa punya beberapa baris; yang published didahulukan.
+    $sql .= " ORDER BY (t.status = 'published') DESC, t.id ASC LIMIT 1";
 
     $stmt = $pdo->prepare($sql);
     $stmt->execute($params);
@@ -62,6 +63,10 @@ try {
 
     if ($row) {
         $templateName = (string) $row['name'];
+        // Template yang di-draft / diarsipkan admin tidak boleh dipakai generate.
+        if ((string) $row['status'] !== 'published') {
+            json_fail("Template \"{$templateName}\" sedang tidak tersedia. Pilih template lain.", 403);
+        }
         if ($row['tk_id'] !== null) {
             $token = [
                 'id'                => (int) $row['tk_id'],

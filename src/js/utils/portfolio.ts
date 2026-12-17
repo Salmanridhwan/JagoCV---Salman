@@ -6,6 +6,7 @@
 import { getToken } from "./auth";
 import { showToast } from "./toast";
 import { spendPointForGenerate } from "./points";
+import { PORTFOLIO_LAYOUT_KEYS } from "./templateCatalog";
 import { hideAllViews, showView } from "../views/router";
 import { escapeHtml, apiBase } from "./cvData";
 import { Repeatable, type Entry } from "./repeatable";
@@ -621,7 +622,7 @@ export async function generatePortfolioFromForm(): Promise<void> {
   } catch {
     /* lanjut; server akan memvalidasi lagi saat menyimpan */
   }
-  const allowed = await spendPointForGenerate();
+  const allowed = await spendPointForGenerate(PORTFOLIO_LAYOUT_KEYS[layout]);
   if (!allowed) return;
 
   currentPortfolioDocId = null;
